@@ -1,0 +1,32 @@
+schema: spec-driven
+skillsScope: project
+
+context: |
+  Escreva todos os artefatos em português do Brasil.
+  Fase atual: app Next.js com dados mockados no navegador, atrás de contratos
+  assíncronos em src/application/. Não proponha Supabase, autenticação real ou
+  outro backend até que uma change trate explicitamente dessa ligação.
+  O protótipo HTML aprovado fica em prototipo/ como referência visual.
+  Todos os dados são fictícios. Não invente depoimentos, métricas nem resultados.
+  Regras de negócio que valem em toda change:
+  - Cada organização tem ambiente isolado; nenhuma vê dados de outra.
+  - Compartilhamento é escolhido por animal, em três níveis: Privado, Rede, Vitrine pública.
+  - Só a organização dona do animal vê e aprova as solicitações de interesse dele.
+  - O matching sugere e explica; a decisão é sempre da organização.
+  Critérios do matching e integrações (e-mail, WhatsApp) ainda estão em aberto:
+  registre-os como pergunta, não como decisão.
+
+rules:
+  proposal:
+    - Declarar o que fica fora do escopo.
+  specs:
+    - Quando a change tocar dados de organização ou interessado, incluir um cenário de isolamento entre organizações.
+  tasks:
+    - Toda tarefa que mudar regra de negócio inclui o teste correspondente em tests/ (Vitest).
+    - Tarefas pequenas, verificáveis isoladamente, de no máximo 2 horas.
+
+operations:
+  apply:
+    guidance:
+      - Rodar npm test depois de cada tarefa que mexer em src/.
+      - Não fazer commit; aguardar aprovação do usuário.

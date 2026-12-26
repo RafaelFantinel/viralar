@@ -1,0 +1,2 @@
+{"action": "create", "reason": "Ao configurar Vitest para componentes React, a versão mais nova exigiu Node 22, o jsdom 26 trouxe um alerta de auditoria no parse5 e o plugin React trouxe conflito de peers. A solução ficou só na conversa; precisa estar num skill de testes.", "evidence": "references/evidence-dcaca685.md"}
+{"action": "patch", "reason": "Node 20 install warning from ESLint 10's transitive deps is a recurring setup question for this stack; the skill covers Node 20 setup and should note it is harmless.", "evidence": "references/evidence-11ae1f81.md"}

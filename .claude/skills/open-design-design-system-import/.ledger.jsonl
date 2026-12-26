@@ -1,0 +1,1 @@
+{"action": "create", "reason": "The first import of this repo produced wrong colors, a README-based body, draft status and a needs-rebuild grade. The episode was interrupted before a corrected re-import, so the lesson is to verify the import output and not report it as done.", "evidence": "references/evidence-b7def9fc.md"}

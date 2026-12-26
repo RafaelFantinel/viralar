@@ -1,0 +1,1 @@
+{"action": "create", "reason": "Vários ajustes de Next.js 16 App Router surgiram ao escrever páginas: Suspense obrigatório, priority descontinuado, Activity mantendo páginas montadas, título reaplicado depois da navegação. Um skill de classe evita redescobrir cada um.", "evidence": "references/evidence-792100c1.md"}

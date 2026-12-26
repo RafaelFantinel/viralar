@@ -1,0 +1,159 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Tokens do DESIGN.md. O protótipo foi desenhado de cima para baixo (max-width),
+   então os breakpoints marcam o primeiro pixel acima de cada corte e as telas usam max-*. */
+@theme {
+  /* O protótipo herda a entrelinha 1,5 do corpo também no texto menor. */
+  --text-sm--line-height: 1.5;
+  --breakpoint-*: initial;
+  --breakpoint-xs: 461px;
+  --breakpoint-sm: 641px;
+  --breakpoint-md: 721px;
+  --breakpoint-lg: 961px;
+  --breakpoint-xl: 1181px;
+
+  --font-sans: Figtree, system-ui, sans-serif;
+
+  --color-tinta: #14213d;
+  --color-tinta-2: #46536e;
+  --color-tinta-3: #616d86;
+  --color-papel: #fff;
+  --color-fundo: #f4f6f9;
+  --color-linha: #dfe4ec;
+  --color-linha-media: #c6cedb;
+  --color-linha-forte: #8590a5;
+  --color-acao: #cc420b;
+  --color-acao-escura: #a83305;
+  --color-acao-suave: #fdeee7;
+  --color-acao-clara: #ffb592;
+  --color-verde: #14713a;
+  --color-verde-suave: #e2f5e9;
+  --color-ambar: #8a5200;
+  --color-ambar-suave: #fdf0d3;
+  --color-vermelho: #b42318;
+  --color-vermelho-suave: #fdeceb;
+  --color-vermelho-escuro: #8f1b12;
+  --color-azul: #1f55b0;
+  --color-azul-suave: #e6eefb;
+  --color-roxo: #6a3a9c;
+  --color-roxo-suave: #f1e9f9;
+  --color-cinza-suave: #e9ecf2;
+  --color-foco: #2a6fdb;
+  --color-hero-texto: #d3dbea;
+  --color-cheio-verde: #259a55;
+  --color-cheio-azul: #2a6fdb;
+  --color-cheio-ambar: #c98500;
+  --color-cheio-cinza: #8b96ab;
+
+  --radius-raio: 8px;
+  --radius-raio-g: 12px;
+  --shadow-sombra: 0 12px 32px -8px rgb(20 33 61 / 0.22), 0 2px 6px rgb(20 33 61 / 0.08);
+  --ease-suave: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --animate-subir: subir 0.24s var(--ease-suave);
+  @keyframes subir {
+    from { transform: translateY(12px); opacity: 0.3; }
+  }
+}
+
+/* Tema do shadcn/ui apontando para os mesmos tokens. */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.5);
+}
+
+:root {
+  --background: #fff;
+  --foreground: #14213d;
+  --card: #fff;
+  --card-foreground: #14213d;
+  --popover: #fff;
+  --popover-foreground: #14213d;
+  --primary: #cc420b;
+  --primary-foreground: #fff;
+  --secondary: #f4f6f9;
+  --secondary-foreground: #14213d;
+  --muted: #f4f6f9;
+  --muted-foreground: #46536e;
+  --accent: #e9ecf2;
+  --accent-foreground: #14213d;
+  --destructive: #b42318;
+  --border: #dfe4ec;
+  --input: #8590a5;
+  --ring: #2a6fdb;
+  --radius: 8px;
+}
+
+@layer base {
+  html { scrollbar-color: #b4bdcd transparent; accent-color: var(--color-acao); -webkit-text-size-adjust: 100%; }
+  body { font: 400 1rem/1.5 var(--font-sans); color: var(--color-tinta); background: var(--color-papel); caret-color: var(--color-acao); }
+  ::selection { background: #ffd2bd; color: var(--color-tinta); }
+  h1, h2, h3 { line-height: 1.2; font-weight: 700; letter-spacing: -0.015em; text-wrap: balance; }
+  h1 { font-size: 1.75rem; }
+  h2 { font-size: 1.25rem; }
+  h3 { font-size: 1.0625rem; }
+  p { text-wrap: pretty; }
+  fieldset { min-width: 0; }
+  /* Como no protótipo: link de texto é sublinhado; quem não quer usa no-underline. */
+  a { color: var(--color-acao-escura); text-decoration-line: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+  :focus-visible { outline: 3px solid var(--color-foco); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  input[type="checkbox"], input[type="radio"] { width: 1.125rem; height: 1.125rem; margin: 0; flex: none; }
+  ::placeholder { color: #66718a; opacity: 1; }
+  @media (max-width: 640px) { h1 { font-size: 1.5rem; } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  }
+}
+
+/* Campos de texto: mesma aparência em todo o app; o seletor usa a seta do protótipo. */
+@utility campo-texto {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-linha-forte);
+  border-radius: var(--radius-raio);
+  background-color: var(--color-papel);
+  font-size: 1rem;
+  &[aria-invalid="true"] { border-color: var(--color-vermelho); box-shadow: 0 0 0 1px var(--color-vermelho); }
+}
+
+@utility seta-select {
+  appearance: none;
+  padding-right: 2.25rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2346536e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.7rem center;
+}
+
+@utility limite {
+  width: min(80rem, 100% - 3rem);
+  margin-inline: auto;
+  @media (max-width: 720px) { width: calc(100% - 2rem); }
+}
+
+@utility foco-dentro {
+  &:has(:focus-visible) { outline: 3px solid var(--color-foco); outline-offset: 2px; }
+}

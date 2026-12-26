@@ -1,0 +1,1 @@
+"A versão mais recente do Vitest exige Node 22. Vou fixar Vitest 4.1 e jsdom 26, que rodam no Node 20." / "O audit aponta uma falha alta no `parse5`, usado pelo jsdom 26. A versão corrigida (jsdom 29) exige Node 22." / "O `@vitejs/plugin-react` traz um conflito de peers do Babel, e não preciso dele"

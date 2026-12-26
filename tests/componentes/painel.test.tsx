@@ -1,0 +1,103 @@
+// @vitest-environment happy-dom
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import type { ReactNode } from "react";
+import { beforeEach, describe, expect, test, vi } from "vitest";
+import type { Repositorio } from "@/application/portas";
+import { ProvedorDados, type Avisador } from "@/components/dados/provedor-dados";
+import { CascaPainel } from "@/components/painel/casca";
+import { Interessados } from "@/components/painel/interessados";
+import { Cadastro } from "@/components/publico/cadastro";
+import { Entrar } from "@/components/publico/entrar";
+import { criarRepositorioMock } from "@/infrastructure/mock/repositorio-mock";
+import { AGORA, memoria } from "../integration/apoio";
+
+const navegacao = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => navegacao, usePathname: () => "/painel", useSearchParams: () => new URLSearchParams(), useParams: () => ({}) }));
+
+async function montar(conteudo: ReactNode, orgId?: string) {
+  const repositorio: Repositorio = criarRepositorioMock(memoria(), () => AGORA);
+  if (orgId) await repositorio.sessao.entrar(orgId);
+  const avisador = { sucesso: vi.fn(), erro: vi.fn() } satisfies Avisador;
+  render(<ProvedorDados criarRepositorio={() => repositorio} avisador={avisador}>{conteudo}</ProvedorDados>);
+  return { repositorio, avisador };
+}
+
+describe("Guarda do painel", () => {
+  beforeEach(() => { navegacao.replace.mockClear(); navegacao.push.mockClear(); });
+
+  test("should_redirect_to_sign_in_when_there_is_no_session", async () => {
+    await montar(<CascaPainel caminho="/painel/interessados"><p>Dados do painel</p></CascaPainel>);
+    await waitFor(() => expect(navegacao.replace).toHaveBeenCalledWith("/entrar"));
+  });
+
+  test("should_not_show_panel_content_when_there_is_no_session", async () => {
+    await montar(<CascaPainel caminho="/painel/interessados"><p>Dados do painel</p></CascaPainel>);
+    await waitFor(() => expect(navegacao.replace).toHaveBeenCalled());
+    // A tela fica na árvore (o Next precisa renderizar o segmento), mas oculta.
+    expect(screen.getByText("Dados do painel").closest("[hidden]")).not.toBeNull();
+  });
+
+  test("should_show_panel_and_unread_count_when_organization_is_signed_in", async () => {
+    await montar(<CascaPainel caminho="/painel"><p>Dados do painel</p></CascaPainel>, "focinho");
+    expect(await screen.findByText("Dados do painel")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Notificações, 3 não lidas" })).toBeTruthy();
+  });
+});
+
+describe("Quadro de interessados", () => {
+  // Com um diálogo aberto o resto da página fica aria-hidden; a coluna continua lá.
+  const coluna = (nome: string) => within(screen.getByRole("region", { name: nome, hidden: true }));
+
+  test("should_move_card_to_column_when_stage_is_chosen_in_selector", async () => {
+    await montar(<Interessados />, "focinho");
+    await userEvent.selectOptions(await screen.findByLabelText("Etapa de Renata Campos"), "analise");
+    await waitFor(() => expect(coluna("Em análise").queryByText("Renata Campos")).toBeTruthy());
+  });
+
+  test("should_ask_for_reason_and_keep_card_when_closing_is_chosen", async () => {
+    await montar(<Interessados />, "focinho");
+    await userEvent.selectOptions(await screen.findByLabelText("Etapa de Renata Campos"), "encerrada");
+    expect(await screen.findByRole("dialog", { name: "Encerrar solicitação de Renata Campos" })).toBeTruthy();
+    expect(coluna("Novas").getByText("Renata Campos")).toBeTruthy();
+  });
+
+  test("should_show_only_own_requests_when_organization_opens_board", async () => {
+    await montar(<Interessados />, "dora");
+    await screen.findByText("Vânia Lopes");
+    expect(screen.queryByText("Renata Campos")).toBeNull();
+  });
+});
+
+describe("Entrar e criar ambiente", () => {
+  beforeEach(() => navegacao.push.mockClear());
+
+  test("should_open_panel_when_demo_account_is_chosen", async () => {
+    const { repositorio } = await montar(<Entrar />);
+    await userEvent.click(await screen.findByRole("button", { name: /Dora Meireles/ }));
+    await waitFor(() => expect(navegacao.push).toHaveBeenCalledWith("/painel"));
+    expect((await repositorio.sessao.orgAtual())?.id).toBe("dora");
+  });
+
+  test("should_stay_and_warn_when_email_is_unknown", async () => {
+    const { avisador } = await montar(<Entrar />);
+    await userEvent.type(await screen.findByLabelText("E-mail"), "ninguem@exemplo.com");
+    await userEvent.type(screen.getByLabelText("Senha"), "qualquer");
+    await userEvent.click(screen.getByRole("button", { name: "Entrar" }));
+    await waitFor(() => expect(avisador.erro).toHaveBeenCalledWith(expect.stringMatching(/^Não foi possível entrar/)));
+    expect(navegacao.push).not.toHaveBeenCalled();
+  });
+
+  test("should_refuse_new_environment_when_email_is_taken", async () => {
+    const { avisador } = await montar(<Cadastro />);
+    const usuario = userEvent.setup();
+    await usuario.type(screen.getByLabelText("Nome que aparece na vitrine"), "Patas do Sul");
+    await usuario.type(screen.getByLabelText("Pessoa responsável"), "Lia Montes");
+    await usuario.type(screen.getByLabelText("Cidade"), "Pelotas");
+    await usuario.type(screen.getByLabelText("Estado (sigla)"), "rs");
+    await usuario.type(screen.getByLabelText("WhatsApp"), "(53) 91234-5678");
+    await usuario.type(screen.getByLabelText("E-mail de acesso"), "dora@protetora.example");
+    await usuario.click(screen.getByRole("button", { name: "Criar ambiente" }));
+    await waitFor(() => expect(avisador.erro).toHaveBeenCalledWith(expect.stringMatching(/^Já existe uma conta com este e-mail/)));
+  });
+});

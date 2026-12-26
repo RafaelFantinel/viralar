@@ -1,0 +1,1 @@
+"Encontrei: o Playwright 1.60 bate com o Chromium em cache." / "The overlap only appeared in the full-page shot after the click, so I'll check the skip link's styles" / "The 404s are only prefetches of routes that don't exist yet, and they will go away as those pages get built."

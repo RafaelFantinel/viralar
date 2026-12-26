@@ -1,0 +1,48 @@
+# Procedência das fotos
+
+Todas do Unsplash (licença Unsplash), recortadas. São provisórias: troque pelas fotos reais.
+
+- hero.jpg: https://images.unsplash.com/photo-1444212477490-ca407925329e
+- animais/05.jpg: https://images.unsplash.com/photo-1472491235688-bdc81a63246e
+- animais/06.jpg: https://images.unsplash.com/photo-1477884213360-7e9d7dcc1e48
+- animais/07.jpg: https://images.unsplash.com/photo-1478098711619-5ab0b478d6e6
+- animais/09.jpg: https://images.unsplash.com/photo-1495360010541-f48722b34f7d
+- animais/10.jpg: https://images.unsplash.com/photo-1503256207526-0d5d80fa2f47
+- animais/13.jpg: https://images.unsplash.com/photo-1507146426996-ef05306b995a
+- animais/15.jpg: https://images.unsplash.com/photo-1511044568932-338cba0ad803
+- animais/16.jpg: https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8
+- animais/17.jpg: https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba
+- animais/21.jpg: https://images.unsplash.com/photo-1518717758536-85ae29035b6d
+- animais/22.jpg: https://images.unsplash.com/photo-1519052537078-e6302a4968d4
+- animais/25.jpg: https://images.unsplash.com/photo-1529778873920-4da4926a72c2
+- animais/26.jpg: https://images.unsplash.com/photo-1530281700549-e82e7bf110d6
+- animais/28.jpg: https://images.unsplash.com/photo-1533743983669-94fa5c4338ec
+- animais/29.jpg: https://images.unsplash.com/photo-1534361960057-19889db9621e
+- animais/31.jpg: https://images.unsplash.com/photo-1537151608828-ea2b11777ee8
+- animais/33.jpg: https://images.unsplash.com/photo-1543466835-00a7907e9de1
+- animais/35.jpg: https://images.unsplash.com/photo-1544568100-847a948585b9
+- animais/36.jpg: https://images.unsplash.com/photo-1546527868-ccb7ee7dfa6a
+- animais/38.jpg: https://images.unsplash.com/photo-1548247416-ec66f4900b2e
+- animais/39.jpg: https://images.unsplash.com/photo-1552053831-71594a27632d
+- animais/40.jpg: https://images.unsplash.com/photo-1554456854-55a089fd4cb2
+- animais/41.jpg: https://images.unsplash.com/photo-1558788353-f76d92427f16
+- animais/42.jpg: https://images.unsplash.com/photo-1560807707-8cc77767d783
+- animais/43.jpg: https://images.unsplash.com/photo-1561037404-61cd46aa615b
+- animais/44.jpg: https://images.unsplash.com/photo-1561948955-570b270e7c36
+- animais/45.jpg: https://images.unsplash.com/photo-1568572933382-74d440642117
+- animais/46.jpg: https://images.unsplash.com/photo-1571566882372-1598d88abd90
+- animais/47.jpg: https://images.unsplash.com/photo-1573865526739-10659fec78a5
+- animais/48.jpg: https://images.unsplash.com/photo-1574144611937-0df059b5ef3e
+- animais/49.jpg: https://images.unsplash.com/photo-1574158622682-e40e69881006
+- animais/50.jpg: https://images.unsplash.com/photo-1576201836106-db1758fd1c97
+- animais/53.jpg: https://images.unsplash.com/photo-1587300003388-59208cc962cb
+- animais/54.jpg: https://images.unsplash.com/photo-1587764379873-97837921fd44
+- animais/55.jpg: https://images.unsplash.com/photo-1588943211346-0908a1fb0b01
+- animais/56.jpg: https://images.unsplash.com/photo-1589941013453-ec89f33b5e95
+- animais/57.jpg: https://images.unsplash.com/photo-1591160690555-5debfba289f0
+- animais/58.jpg: https://images.unsplash.com/photo-1592194996308-7b43878e84a6
+- animais/60.jpg: https://images.unsplash.com/photo-1596854407944-bf87f6fdd49e
+- animais/63.jpg: https://images.unsplash.com/photo-1601979031925-424e53b6caaa
+- animais/64.jpg: https://images.unsplash.com/photo-1606214174585-fe31582dc6ee
+- animais/65.jpg: https://images.unsplash.com/photo-1615751072497-5f5169febe17
+- animais/66.jpg: https://images.unsplash.com/photo-1618826411640-d6df44dd3f7a

@@ -1,0 +1,3 @@
+locator.fill: Error: strict mode violation: locator('main:visible').getByLabel('Cidade') resolved to 2 elements:
+    1) <input id="_r_3_" maxlength="80" class="campo-texto" name="perfil.cidade" autocomplete="address-level2"/> aka getByRole('textbox', { name: 'Cidade' })
+    2) <input value="" name="busca" type="search" placeholder="Nome, raça ou cidade" aria-label="Buscar por nome, raça ou cidade" class="campo-texto min-h-12 border-transparent pl-10"/>
