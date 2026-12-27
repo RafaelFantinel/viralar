@@ -125,7 +125,7 @@ function Lateral({ animal, org }: { animal: Animal; org: OrganizacaoPublica }) {
   return (
     <aside className="sticky top-6 grid gap-3 rounded-raio-g bg-fundo p-5 max-lg:static max-lg:order-first">
       <div className="flex items-center gap-3.5">
-        <Foto animal={animal} preguicosa={false} tamanhos="80px" className="size-20 rounded-raio object-cover" />
+        <Foto animal={animal} preguicosa={false} className="size-20 rounded-raio object-cover" />
         <div><strong className="text-lg">{animal.nome}</strong><p className="text-[0.9375rem] text-tinta-2">{resumoAnimal(animal)}</p></div>
       </div>
       <h2 className="mt-2 text-base">Quem vai ler</h2>

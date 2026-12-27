@@ -4,6 +4,7 @@ import type { Repositorio } from "@/application/portas";
 import { criarRepositorioSupabase } from "@/infrastructure/supabase/repositorio-supabase";
 import { contratoAnimaisELares } from "../contrato/animais-e-lares";
 import type { Fabrica, OrgSeed } from "../contrato/fabrica";
+import { contratoFotos } from "../contrato/fotos";
 import { contratoInteresseEAdocao } from "../contrato/interesse-e-adocao";
 import { contratoPrivacidade } from "../contrato/privacidade";
 import { contratoSessao } from "../contrato/sessao";
@@ -32,5 +33,6 @@ const fabricaSupabase: Fabrica = {
 
 contratoSessao(fabricaSupabase);
 contratoAnimaisELares(fabricaSupabase);
+contratoFotos(fabricaSupabase);
 contratoInteresseEAdocao(fabricaSupabase);
 contratoPrivacidade(fabricaSupabase);

@@ -4,7 +4,7 @@ import { ErroDeUso } from "@/application/erros";
 import type { CamposAnimalNovo } from "@/application/portas";
 import { interesse } from "../apoio";
 
-const bento: CamposAnimalNovo = {
+export const bento: CamposAnimalNovo = {
   nome: "Bento", especie: "cao", sexo: "M", porte: "medio", idadeMeses: 12, raca: "SRD", fotos: [], energia: 2, criancas: null, caes: null, gatos: null,
   horasSozinho: 6, precisaQuintal: false, experiencia: 0, historia: "", castrado: false, vacinado: false, vermifugado: false, status: "disponivel", nivel: "vitrine",
 };

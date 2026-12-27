@@ -1,6 +1,6 @@
 # ViraLar (nome provisório)
 
-Rede colaborativa de adoção: ONGs e protetores independentes cadastram seus animais, escolhem o que compartilhar e acompanham os interessados. O app roda em Next.js sobre o Supabase (Auth e Postgres com RLS). Ainda não há projeto hospedado em produção.
+Rede colaborativa de adoção: ONGs e protetores independentes cadastram seus animais, escolhem o que compartilhar e acompanham os interessados. O app roda em Next.js sobre o Supabase (Auth, Postgres com RLS e Storage). Ainda não há projeto hospedado em produção.
 
 ## Rodar
 
@@ -8,7 +8,8 @@ Precisa de Node 22 (`.nvmrc`) e de Docker, para o Supabase local.
 
 ```bash
 npm install
-npx supabase start          # banco, autenticação e e-mails locais
+npx supabase start          # banco, autenticação, fotos e e-mails locais
+npm run seed:fotos          # envia as fotos fictícias ao Storage local
 cp .env.example .env.local  # preencha com API_URL e a chave publishable de `npx supabase status`
 npm run dev                 # http://localhost:3000
 ```
@@ -21,7 +22,7 @@ O banco local começa com os dados fictícios do `supabase/seed.sql`: três orga
 - `dora@protetora.example` (Dora Meireles)
 - `caio@protetor.example` (Caio Brandão)
 
-Entre em mais de uma para ver que cada uma só enxerga os próprios dados. Os e-mails de confirmação e de senha nova chegam no Mailpit, cujo endereço aparece em `npx supabase status`. Para voltar aos dados iniciais, `npx supabase db reset`.
+Entre em mais de uma para ver que cada uma só enxerga os próprios dados. Os e-mails de confirmação e de senha nova chegam no Mailpit, cujo endereço aparece em `npx supabase status`. Para voltar aos dados iniciais, `npx supabase db reset` e depois `npm run seed:fotos`: o reset apaga o registro dos arquivos.
 
 ## Testes
 

@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Cat, CircleCheck, CircleX, Dog, Globe, Info, Lock, Network, PawPrint, type LucideIcon } from "lucide-react";
@@ -39,9 +38,9 @@ export function Marca({ destino = "/" }: { destino?: string }) {
   );
 }
 
-interface PropsFoto { animal: Pick<Animal, "nome" | "especie" | "fotos">; className?: string; preguicosa?: boolean; tamanhos?: string }
+interface PropsFoto { animal: Pick<Animal, "nome" | "especie" | "fotos">; className?: string; preguicosa?: boolean }
 
-export function Foto({ animal, className, preguicosa = true, tamanhos = "(max-width: 720px) 100vw, 400px" }: PropsFoto) {
+export function Foto({ animal, className, preguicosa = true }: PropsFoto) {
   const [primeira] = animal.fotos;
   if (!primeira) {
     const IconeEspecie = animal.especie === "gato" ? Cat : Dog;
@@ -52,10 +51,9 @@ export function Foto({ animal, className, preguicosa = true, tamanhos = "(max-wi
     );
   }
   const comum = { alt: `Foto de ${animal.nome}`, className: cn("block", className), width: 800, height: 800 };
-  // Fotos enviadas pela organização ficam no navegador como data URL; o otimizador de imagens não as aceita.
+  // Sem next/image: a foto já chega reduzida, e o otimizador guardaria cópia de quem saiu da vitrine.
   // eslint-disable-next-line @next/next/no-img-element
-  if (primeira.startsWith("data:")) return <img src={primeira} {...comum} alt={comum.alt} loading={preguicosa ? "lazy" : "eager"} />;
-  return <Image src={primeira} {...comum} alt={comum.alt} loading={preguicosa ? "lazy" : "eager"} sizes={tamanhos} />;
+  return <img src={primeira} {...comum} alt={comum.alt} loading={preguicosa ? "lazy" : "eager"} />;
 }
 
 export function SeloOrg({ org, grande = false }: { org: Pick<Organizacao, "nome" | "cor">; grande?: boolean }) {
