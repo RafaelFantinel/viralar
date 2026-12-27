@@ -15,7 +15,7 @@ Cada plano vira uma change no OpenSpec quando começar (`AGENTS.md`, "Issue trac
 | 5 | [Páginas de erro e de não encontrado](05-paginas-de-erro.md) (feito em 2026-12-27) | — | P |
 | 6 | [Prontidão para dados reais](06-prontidao-dados-reais.md) (código feito em 2026-12-27; pendências do usuário em `.lgpd/gaps.md`) | 2, 4 | M (parte fora do código) |
 | 7 | [Implantação](07-implantacao.md) | 1 a 6 | M (depende do usuário) |
-| 8 | [Avisos por e-mail](08-avisos-por-email.md) | 7 | M |
+| 8 | [Avisos por e-mail](08-avisos-por-email.md) (código feito em 2026-12-27; falta ativar com a conta do Resend e o domínio) | 7 | M |
 | — | [Performance](../performance-nextjs.md), seção "Com o Supabase" | 2, 7 | já planejado |
 
 ```
@@ -34,7 +34,7 @@ Cada plano vira uma change no OpenSpec quando começar (`AGENTS.md`, "Issue trac
 | O mock some de vez ou fica só como dublê de teste fora de `src/`? | 2 | Dublê de teste em `tests/` |
 | Fotos em bucket público com caminho imprevisível, ou privado com URL assinada? | 3 | Público, só para animais na vitrine (ver plano) |
 | Proteção do envio de interesse: captcha, limite por IP ou os dois? | 6 | Turnstile verificado numa Edge Function |
-| Fornecedor de SMTP, plano do Supabase e da Vercel | 7 | Em aberto no `design.md` da change atual |
+| Fornecedor de SMTP (Resend, escolhido em 2026-12-27), plano do Supabase e da Vercel | 7 | Em aberto no `design.md` da change atual |
 
 ## O que continua no navegador, de propósito
 

@@ -30,6 +30,7 @@ const ONDE_FICAM: Secao = {
     `Pedidos, animais, lares e contas ficam no Supabase, que guarda e processa esses dados para o ${MARCA}, como operador, em servidores na região de São Paulo.`,
     "As fotos dos animais ficam no mesmo lugar. Só as de animais na vitrine são públicas; as outras aparecem para a organização e, quando ela compartilha, para as participantes da rede. Evite fotos em que apareçam pessoas.",
     "O site é hospedado na Vercel, que recebe os dados técnicos de cada acesso, como o endereço IP.",
+    "Os e-mails para as organizações, de conta e de aviso, saem pelo Resend, empresa dos Estados Unidos, que recebe o endereço de e-mail da organização. O aviso de um pedido novo não leva seu nome, seu contato nem suas respostas.",
     "Ao enviar um pedido de adoção, a Cloudflare confere se o envio parte de uma pessoa, e não de um robô. Para isso recebe dados técnicos do navegador e o endereço IP, mas não as respostas do formulário.",
     "Quem entra no painel recebe um cookie de sessão, necessário para manter a conta conectada. Ele sai quando a pessoa usa “Sair ou trocar de conta”. Não usamos cookies de publicidade nem de medição de audiência.",
     "Favoritos ficam só neste navegador.",

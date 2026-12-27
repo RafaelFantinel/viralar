@@ -57,5 +57,5 @@ Atualizado em 27/12/2026. As referências legais precisam de revisão jurídica.
 - [ ] **ONGs e protetores com o ViraLar:** definir os papéis. Hipótese: a organização é controladora dos interessados e lares; o ViraLar é operador deles e controlador das contas e da vitrine. Pontos do termo em `termo-organizacoes.md`; o aceite no cadastro espera o texto aprovado.
 - [ ] **Supabase e Vercel:** conferir contrato de tratamento de dados, região e transferência internacional.
 - [ ] **Cloudflare (Turnstile):** conferir contrato, papel e transferência internacional antes de usar as chaves reais.
-- [ ] **SMTP dos e-mails de conta** (confirmação e recuperação de senha): escolher o fornecedor e conferir o contrato de tratamento de dados antes de configurar no Supabase.
-- [ ] **E-mail e WhatsApp:** avaliar o fornecedor antes de integrar.
+- [ ] **Resend** (e-mails de conta e avisos às organizações), escolhido em 27/12/2026: conferir o contrato de tratamento de dados e a transferência para os Estados Unidos antes de dados reais. Recebe o e-mail da organização; o aviso não leva dados do interessado.
+- [ ] **WhatsApp:** avaliar o fornecedor antes de integrar.

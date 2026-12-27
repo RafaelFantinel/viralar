@@ -20,7 +20,7 @@ type Texto = "nome" | "responsavel" | "cidade" | "telefone";
 
 const TEXTOS: [Texto, string][] = [["nome", "Nome na vitrine"], ["responsavel", "Pessoa responsável"], ["cidade", "Cidade"], ["telefone", "WhatsApp"]];
 const CANAIS: ["painel" | "email" | "whatsapp", string, string, LucideIcon][] = [
-  ["painel", "No painel", "Sempre ativo", Bell], ["email", "E-mail", "Um aviso por interessado", Mail], ["whatsapp", "WhatsApp", "Para o número da organização", MessageCircle],
+  ["painel", "No painel", "Sempre ativo", Bell], ["email", "E-mail", "No máximo um por hora", Mail], ["whatsapp", "WhatsApp", "Para o número da organização", MessageCircle],
 ];
 const EM_LINHA = "grid grid-cols-3 gap-2 max-md:grid-cols-1";
 const RESUMO = "block text-sm leading-[1.3] text-tinta-2";
@@ -64,7 +64,7 @@ function FormularioAjustes({ org }: { org: Organizacao }) {
       </section>
       <section className={BLOCO}>
         <h2 className="mb-1 text-[1.0625rem]">Canais de notificação</h2>
-        <p className="mb-4 text-tinta-2">Nesta fase só o painel funciona: e-mail e WhatsApp não enviam nada. As escolhas ficam salvas para a integração.</p>
+        <p className="mb-4 text-tinta-2">O e-mail avisa que chegou um interessado ou uma mensagem da rede, sem dados da pessoa. O WhatsApp ainda não envia nada; a escolha fica salva para a integração.</p>
         <fieldset>
           <legend className="sr-only">Canais de notificação</legend>
           <div className={EM_LINHA}>

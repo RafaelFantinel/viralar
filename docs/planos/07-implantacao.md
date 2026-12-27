@@ -6,7 +6,7 @@
 
 ## Decisões antes de começar
 
-- Fornecedor de SMTP (Resend, Brevo, outro), avaliado pelo contrato de tratamento de dados.
+- Fornecedor de SMTP: Resend (escolhido em 2026-12-27; passo a passo no `README.md`). Falta conferir o contrato de tratamento de dados.
 - Plano do Supabase em produção. No gratuito, o projeto pausa por inatividade e não há backup com recuperação pontual.
 - Plano da Vercel. Conferir nos termos se o Hobby permite o uso por ONG.
 - Domínio, que define `site_url` e os redirecionamentos do Auth.

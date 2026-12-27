@@ -73,6 +73,11 @@ describe("Aviso de privacidade", () => {
     expect([await screen.findByText(/a Cloudflare confere se o envio parte de uma pessoa/), screen.getByText(/exclui a conta, tudo o que é dela é apagado/)]).toEqual([expect.anything(), expect.anything()]);
   });
 
+  test("should_say_who_sends_emails_when_page_opens", async () => {
+    montarTela(<Privacidade />);
+    expect(await screen.findByText(/saem pelo Resend.*não leva seu nome/)).toBeTruthy();
+  });
+
   test("should_not_mention_demo_when_privacy_page_opens", async () => {
     montarTela(<Privacidade />);
     await screen.findByRole("heading", { name: "Onde ficam os dados" });

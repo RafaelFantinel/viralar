@@ -53,7 +53,7 @@ src/components/publico/   telas da área pública
 src/components/painel/    telas do painel
 src/app/                  rotas finas: (publico)/ e painel/
 supabase/                 config.jsonc, migrations/ (tabelas, RLS, funções), seed.sql (gerado), templates/ de e-mail
-supabase/functions/       Edge Functions (Deno): enviar-interesse, excluir-conta; as regras ficam em _shared/, testadas no Vitest
+supabase/functions/       Edge Functions (Deno): enviar-interesse, excluir-conta, enviar-avisos; as regras ficam em _shared/, testadas no Vitest
 scripts/                  gerar-seed.ts, fotos-do-seed.ts, enviar-fotos-do-seed.ts, checar-ambiente.ts (prebuild)
 tests/                    unit/, componentes/, integration/ (contrato/ roda no dublê e no Supabase; supabase/ só no banco local)
 tests/apoio/mock/         dublê de teste das portas, em memória; dados-iniciais.ts tem os dados fictícios do dublê e do seed
@@ -110,7 +110,8 @@ Armadilhas do Next neste projeto:
 - **Fotos:** `animais.fotos` guarda só caminhos (`<org_id>/<uuid>.jpg`). O original fica no bucket privado `fotos`; o bucket público `vitrine` só tem cópia de quem está na vitrine. Toda escrita que põe ou tira um animal da vitrine termina com `conferirFotos()` (`src/infrastructure/supabase/fotos.ts`). As telas recebem endereços prontos e não usam `next/image` para fotos de animais.
 - **Compatibilidade:** pesos em `src/domain/compatibilidade.ts` são provisórios. O cálculo sugere; quem decide é a organização.
 - **Pagamentos:** não existem no projeto.
-- **Integrações:** só o Supabase e o Cloudflare Turnstile. Os únicos e-mails são os de conta (confirmação e recuperação), com modelos em `supabase/templates/`. Avisos por e-mail e WhatsApp são só preferências salvas.
+- **Avisos por e-mail:** `interno.disparar_avisos()` roda a cada 5 minutos e chama `enviar-avisos`, que manda pelo Resend. O e-mail leva só contagens: nunca nome, contato, respostas nem animal. Notificação nova nasce `pendente` e entra sozinha na próxima rodada.
+- **Integrações:** só o Supabase, o Cloudflare Turnstile e o Resend. E-mails de conta (confirmação e recuperação) têm modelos em `supabase/templates/`; os de aviso, em `supabase/functions/_shared/enviar-avisos.ts`. WhatsApp é só preferência salva.
 - **Conteúdo:** não invente depoimentos, métricas ou resultados.
 
 ## 8. Permissões

@@ -58,7 +58,7 @@ A tela Indicadores SHALL mostrar adoções da rede nos últimos 6 meses por orga
 - **THEN** cada mês tem descrição textual com o total e os valores por organização
 
 ### Requirement: Ajustes da organização
-Ajustes SHALL permitir editar nome na vitrine, responsável, cidade, WhatsApp, sobre, compartilhamento padrão para novos cadastros e canais de notificação. E-mail e WhatsApp SHALL ser só guardados, com o aviso de que não enviam nada nesta fase.
+Ajustes SHALL permitir editar nome na vitrine, responsável, cidade, WhatsApp, sobre, compartilhamento padrão para novos cadastros e canais de notificação. E-mail SHALL ligar e desligar os avisos por e-mail. WhatsApp SHALL ser só guardado, com o aviso de que ainda não envia nada.
 
 #### Scenario: Mudar o padrão não altera os atuais
 - **WHEN** a organização muda o compartilhamento padrão para Privado

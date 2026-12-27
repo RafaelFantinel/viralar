@@ -30,6 +30,16 @@ O banco local começa com os dados fictícios do `supabase/seed.sql`: três orga
 
 Entre em mais de uma para ver que cada uma só enxerga os próprios dados. Os e-mails de confirmação e de senha nova chegam no Mailpit, cujo endereço aparece em `npx supabase status`. Para voltar aos dados iniciais, `npx supabase db reset` e depois `npm run seed:fotos`: o reset apaga o registro dos arquivos.
 
+## E-mails num projeto hospedado (Resend)
+
+Localmente nada sai: os e-mails de conta caem no Mailpit e os avisos ficam pendentes. Para ligar num projeto hospedado:
+
+1. No Resend, adicione o domínio, crie os registros de DNS que ele pedir e gere uma chave só de envio.
+2. Num arquivo fora do repositório, escreva `RESEND_API_KEY`, `AVISOS_REMETENTE` (`ViraLar <avisos@seu-dominio>`), `APP_URL` e `AVISOS_TOKEN` (um valor aleatório longo). Grave com `npx supabase secrets set --env-file <arquivo>` e apague o arquivo.
+3. `npx supabase functions deploy enviar-avisos` e `npx supabase db push --remote`.
+4. No editor SQL do projeto: `select vault.create_secret('https://<ref>.supabase.co/functions/v1/enviar-avisos', 'avisos_url');` e `select vault.create_secret('<o mesmo AVISOS_TOKEN>', 'avisos_token');`. A partir daqui os avisos saem.
+5. Para os e-mails de conta, em Authentication > SMTP: servidor `smtp.resend.com`, porta `465`, usuário `resend`, senha igual à chave. Confira também os modelos de `supabase/templates/` e o limite por hora.
+
 ## Testes
 
 ```bash
@@ -60,7 +70,7 @@ Mude `MARCA` em `src/domain/marca.ts`. Títulos das abas, cabeçalhos e textos l
 ## Limites desta versão
 
 - Favoritos e as respostas de "Encontrar meu par" ficam no navegador de quem visita.
-- E-mail e WhatsApp não enviam avisos: são só preferências salvas. Os únicos e-mails são os de conta.
+- O WhatsApp não envia avisos: é só uma preferência salva. O e-mail avisa a organização, no máximo uma vez por hora; o adotante não recebe e-mail.
 - Os pesos da compatibilidade são provisórios e precisam ser validados com quem faz adoção. A nota ordena e explica; a decisão é sempre da organização.
 - Os dados do seed são fictícios. Antes de receber dados reais, veja o que falta em `.lgpd/gaps.md`.
 
