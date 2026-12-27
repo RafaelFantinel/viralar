@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useLayoutEffect, useState, type FormEventHandler, type ReactNode } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type FormEventHandler, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,26 @@ export function useAberto(inicial = false) {
   return { aberto, setAberto, abrir, fechar };
 }
 
+/**
+ * Devolve o foco a quem abriu o diálogo. O Radix só faz isso com o gatilho dele, e aqui quem abre é qualquer botão.
+ * Se esse botão sumiu (o item foi excluído), o foco vai para o conteúdo da página em vez de se perder no <body>.
+ */
+function useFocoDeVolta() {
+  const quemAbriu = useRef<HTMLElement | null>(null);
+  const guardar = useCallback((evento: Event) => {
+    const focado = document.activeElement;
+    const dentro = (evento.currentTarget as Node | null)?.contains(focado);
+    if (!dentro && focado instanceof HTMLElement) quemAbriu.current = focado;
+  }, []);
+  const devolver = useCallback((evento: Event) => {
+    evento.preventDefault();
+    const alvo = quemAbriu.current;
+    const serve = alvo?.isConnected && alvo !== document.body;
+    (serve ? alvo : document.getElementById("conteudo"))?.focus();
+  }, []);
+  return { onOpenAutoFocus: guardar, onCloseAutoFocus: devolver };
+}
+
 interface PropsDialogo {
   aberto: boolean;
   aoMudar: (aberto: boolean) => void;
@@ -29,9 +49,11 @@ interface PropsDialogo {
 }
 
 export function Dialogo({ aberto, aoMudar, titulo, confirmar, perigo = false, ocupado = false, aoEnviar, children }: PropsDialogo) {
+  const foco = useFocoDeVolta();
   return (
     <Dialog open={aberto} onOpenChange={aoMudar}>
       <DialogContent
+        {...foco}
         showCloseButton={false}
         className="block max-h-[calc(100dvh-2rem)] w-[min(34rem,calc(100vw-2rem))] max-w-none gap-0 overflow-y-auto rounded-raio-g bg-papel p-0 text-base text-tinta shadow-sombra ring-0 sm:max-w-none"
       >

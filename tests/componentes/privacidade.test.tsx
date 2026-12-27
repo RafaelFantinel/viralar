@@ -1,7 +1,9 @@
 // @vitest-environment happy-dom
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { describe, expect, test, vi } from "vitest";
+import { Dialogo } from "@/components/comum/dialogo";
 import { ProvedorDados } from "@/components/dados/provedor-dados";
 import { DadosPessoais } from "@/components/painel/dados-pessoais";
 import { Privacidade } from "@/components/publico/privacidade";
@@ -37,6 +39,35 @@ describe("Privacidade", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Excluir dados" }));
     await waitFor(() => expect(navegacao.push).toHaveBeenCalledWith("/painel/interessados"));
     expect((await repositorio.solicitacoes.minhasSolicitacoes()).some((s) => s.id === "s1")).toBe(false);
+  });
+});
+
+describe("Foco do diálogo", () => {
+  test("should_return_focus_to_opener_when_dialog_closes_with_escape", async () => {
+    montarTela(<Privacidade />);
+    const botao = screen.getByRole("button", { name: "Apagar meus dados" });
+    botao.focus();
+    await userEvent.keyboard("{Enter}");
+    await screen.findByRole("dialog");
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(document.activeElement).toBe(botao));
+  });
+
+  test("should_focus_page_content_when_opener_is_gone", async () => {
+    function Lista() {
+      const [aberto, setAberto] = useState(false);
+      const [existe, setExiste] = useState(true);
+      return (
+        <main id="conteudo" tabIndex={-1}>
+          {existe && <button onClick={() => setAberto(true)}>Excluir item</button>}
+          <Dialogo aberto={aberto} aoMudar={setAberto} titulo="Excluir?" confirmar="Sim" aoEnviar={(e) => { e.preventDefault(); setExiste(false); setAberto(false); }}>Certeza?</Dialogo>
+        </main>
+      );
+    }
+    render(<Lista />);
+    await userEvent.click(screen.getByRole("button", { name: "Excluir item" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Sim" }));
+    await waitFor(() => expect(document.activeElement?.id).toBe("conteudo"));
   });
 });
 

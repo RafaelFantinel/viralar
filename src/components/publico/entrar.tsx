@@ -10,6 +10,7 @@ import type { z } from "zod";
 import { ErroEmailNaoConfirmado } from "@/application/erros";
 import { entrarEsquema } from "@/application/esquemas";
 import { Button } from "@/components/ui/button";
+import { EntradaSenha } from "@/components/comum/entrada-senha";
 import { Campo, ENTRADA, focarPrimeiroErro } from "@/components/comum/formulario";
 import { useAcao } from "@/components/dados/provedor-dados";
 import type { Organizacao } from "@/domain/tipos";
@@ -73,7 +74,7 @@ function FormularioEmail() {
         {(c) => <input {...c} type="email" className={ENTRADA} autoComplete="username" {...register("email")} />}
       </Campo>
       <Campo rotulo="Senha" erro={errors.senha}>
-        {(c) => <input {...c} type="password" className={ENTRADA} autoComplete="current-password" {...register("senha")} />}
+        {(c) => <EntradaSenha {...c} autoComplete="current-password" {...register("senha")} />}
       </Campo>
       <Button type="submit" variant="primario" className="w-full" disabled={isSubmitting}>Entrar</Button>
       {faltaConfirmar && <ReenviarLink email={faltaConfirmar} />}

@@ -8,6 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import type { z } from "zod";
 import { emailEsquema, novaSenhaEsquema } from "@/application/esquemas";
 import { Button } from "@/components/ui/button";
+import { EntradaSenha } from "@/components/comum/entrada-senha";
 import { Campo, ENTRADA, focarPrimeiroErro } from "@/components/comum/formulario";
 import { useAcao } from "@/components/dados/provedor-dados";
 
@@ -69,10 +70,10 @@ function FormularioNovaSenha() {
   return (
     <form noValidate className="grid gap-4" onSubmit={(e) => { const f = e.currentTarget; return handleSubmit(aoValidar, () => focarPrimeiroErro(f))(e); }}>
       <Campo rotulo="Senha nova" erro={errors.senha} dica="Pelo menos 8 caracteres.">
-        {(c) => <input {...c} type="password" className={ENTRADA} autoComplete="new-password" {...register("senha")} />}
+        {(c) => <EntradaSenha {...c} autoComplete="new-password" {...register("senha")} />}
       </Campo>
       <Campo rotulo="Repita a senha" erro={errors.confirmacao}>
-        {(c) => <input {...c} type="password" className={ENTRADA} autoComplete="new-password" {...register("confirmacao")} />}
+        {(c) => <EntradaSenha {...c} autoComplete="new-password" {...register("confirmacao")} />}
       </Campo>
       <Button type="submit" variant="primario" className="w-full" disabled={isSubmitting}>Salvar senha</Button>
     </form>

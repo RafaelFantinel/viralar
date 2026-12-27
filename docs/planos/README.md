@@ -42,4 +42,4 @@ Adotantes não têm login, então dois dados seguem no `localStorage` mesmo no s
 
 ## Achados fora dos planos
 
-- **Foco depois de fechar um diálogo** (achado em 2026-12-26, na verificação da change `autenticacao-e-banco-supabase`): em `/privacidade`, abrir "Apagar meus dados" pelo teclado e fechar com Escape leva o foco para o `<body>`, não de volta ao botão. O diálogo é o `Dialogo` comum, aberto com `useAberto`, então o mesmo deve acontecer nas outras telas. Cabe numa change pequena de acessibilidade, antes da implantação.
+- **Foco depois de fechar um diálogo** (corrigido em 2026-12-27 na change `foco-e-senha-visivel`; achado em 2026-12-26, na verificação da change `autenticacao-e-banco-supabase`): em `/privacidade`, abrir "Apagar meus dados" pelo teclado e fechar com Escape leva o foco para o `<body>`, não de volta ao botão. O diálogo é o `Dialogo` comum, aberto com `useAberto`, então o mesmo deve acontecer nas outras telas. Cabe numa change pequena de acessibilidade, antes da implantação.

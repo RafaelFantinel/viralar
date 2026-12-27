@@ -10,6 +10,7 @@ import { Building2, MailCheck, User } from "lucide-react";
 import { cadastroEsquema } from "@/application/esquemas";
 import { Button } from "@/components/ui/button";
 import { ICONE, IconeNivel } from "@/components/comum/exibicao";
+import { EntradaSenha } from "@/components/comum/entrada-senha";
 import { Campo, ENTRADA, focarPrimeiroErro, GRADE_CAMPOS, GrupoCampos, LARGO, OPCAO_CARTAO } from "@/components/comum/formulario";
 import { useAcao } from "@/components/dados/provedor-dados";
 import { NIVEIS } from "@/domain/rotulos";
@@ -100,10 +101,10 @@ export function Cadastro() {
               {(c) => <input {...c} type="email" className={ENTRADA} autoComplete="email" maxLength={160} {...register("email")} />}
             </Campo>
             <Campo rotulo="Senha" erro={errors.senha} dica="Pelo menos 8 caracteres.">
-              {(c) => <input {...c} type="password" className={ENTRADA} autoComplete="new-password" maxLength={72} {...register("senha")} />}
+              {(c) => <EntradaSenha {...c} autoComplete="new-password" maxLength={72} {...register("senha")} />}
             </Campo>
             <Campo rotulo="Repita a senha" erro={errors.confirmacao}>
-              {(c) => <input {...c} type="password" className={ENTRADA} autoComplete="new-password" maxLength={72} {...register("confirmacao")} />}
+              {(c) => <EntradaSenha {...c} autoComplete="new-password" maxLength={72} {...register("confirmacao")} />}
             </Campo>
           </div>
         </section>

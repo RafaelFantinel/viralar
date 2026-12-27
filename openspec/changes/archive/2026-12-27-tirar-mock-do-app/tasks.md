@@ -46,7 +46,7 @@ Antes de começar: esta change muda `src/application/portas.ts` e o formato dos 
 ## 7. Verificação final
 
 - [x] 7.1 Rodar `npm run lint`, `npm test`, `npm run test:supabase` e `npm run build` (com `.env.local`). Verificar: todos verdes, e `grep -rl "Focinho Livre" .next/static` vazio (os dados fictícios fora do bundle).
-- [ ] 7.2 Abrir o app num navegador com `viralar:v2` salvo de antes: a chave some, os favoritos ficam, e vitrine, Entrar, Criar ambiente, painel e `/privacidade` não citam demonstração, em 1280 px e 390 px, nos estados de carregamento, vazio e erro. Verificar: conferência registrada no resumo da change.
+- [x] 7.2 Abrir o app num navegador com `viralar:v2` salvo de antes: a chave some, os favoritos ficam, e vitrine, Entrar, Criar ambiente, painel e `/privacidade` não citam demonstração, em 1280 px e 390 px, nos estados de carregamento, vazio e erro. Verificar: conferência registrada no resumo da change. Conferido em 2026-12-27: chave apagada, favoritos mantidos e nenhuma menção em 16 telas, mais vitrine vazia, carregamento e falha do banco.
 
 ## Depois da implementação
 

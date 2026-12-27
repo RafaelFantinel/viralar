@@ -44,7 +44,7 @@ Atualizado em 27/12/2026. As referências legais precisam de revisão jurídica.
 - [x] Autenticação real e isolamento no servidor (RLS), com testes entre duas organizações (change `autenticacao-e-banco-supabase`).
 - [x] Apagar encerradas por rotina no servidor: `interno.apagar_encerradas()`, todo dia pelo `pg_cron` (`supabase/migrations/20261227000800_retencao.sql`, `tests/integration/supabase/retencao.test.ts`). Vale em cada projeto hospedado depois do `db push`.
 - [x] Cadastro sem revelar que um e-mail já tem conta: confirmar por e-mail. O login já não revela.
-- [ ] Conferir no Supabase hospedado se o `signUp` chamado direto pela API revela e-mail já usado (`user_already_exists`). Se revelar, avaliar captcha no cadastro.
+- [ ] Cadastro chamado direto pela API revela e-mail já usado. Conferido em homologação em 27/12/2026: não vem `user_already_exists`, mas a resposta para conta existente traz `identities` vazio e `role` em branco, e a de e-mail novo não. A tela do app não mostra a diferença. Decidir se liga o captcha do Supabase Auth, que dificulta a consulta em massa e passa a valer também para entrar e recuperar senha.
 - [x] Proteger o envio de interesse contra robôs: Turnstile conferido no servidor. Em cada projeto hospedado, depende das chaves reais e de publicar as funções.
 - [x] Exclusão da conta da organização: tudo é apagado. Falta o jurídico confirmar o destino dos registros de adoção.
 - [ ] Definir quem é o responsável pelo serviço, o encarregado ou canal de atendimento, e publicar em `/privacidade`.

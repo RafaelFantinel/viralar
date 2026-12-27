@@ -7,7 +7,8 @@ import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
 import { exclusaoEsquema } from "@/application/esquemas";
 import { Dialogo, useAberto } from "@/components/comum/dialogo";
-import { Campo, ENTRADA, focarPrimeiroErro } from "@/components/comum/formulario";
+import { EntradaSenha } from "@/components/comum/entrada-senha";
+import { Campo, focarPrimeiroErro } from "@/components/comum/formulario";
 import { useAcao } from "@/components/dados/provedor-dados";
 import { Button } from "@/components/ui/button";
 import type { Organizacao } from "@/domain/tipos";
@@ -36,7 +37,7 @@ export function ExcluirConta({ org }: { org: Organizacao }) {
         aoEnviar={(e) => { const f = e.currentTarget; return handleSubmit(excluir, () => focarPrimeiroErro(f))(e); }}
       >
         <p>Animais, fotos, lares, interessados, adoções e notificações serão apagados agora. Não dá para desfazer.</p>
-        <Campo rotulo="Sua senha" erro={errors.senha}>{(c) => <input {...c} type="password" autoComplete="current-password" className={ENTRADA} {...register("senha")} />}</Campo>
+        <Campo rotulo="Sua senha" erro={errors.senha}>{(c) => <EntradaSenha {...c} autoComplete="current-password" {...register("senha")} />}</Campo>
       </Dialogo>
     </section>
   );
