@@ -4,7 +4,7 @@ import type { RepositorioAnimais } from "@/application/portas";
 import { animalDaLinha, camposAnimalParaLinha, camposLarParaLinha, movimentacaoDaLinha, organizacaoPublicaDaLinha } from "./conversao";
 import { exigirSessao, type Contexto } from "./contexto";
 import { chamar, resultado } from "./erros";
-import { comFotosAssinadas, conferirFotos, gravarComFotos } from "./fotos";
+import { comFotosAssinadas, conferirFotos, gravarComFotos, vitrineMudou } from "./fotos";
 import { lerProprios, meusLares, pessoasCitaveis } from "./leituras";
 import { preencherNomes } from "@/domain/pessoas";
 
@@ -15,7 +15,7 @@ export function criarAnimaisSupabase(ctx: Contexto): RepositorioAnimais {
   const escrever = async (funcao: string, argumentos: Record<string, unknown>) => { await exigirSessao(ctx); await chamar(cliente, funcao, argumentos); };
 
   // Toda mudança que põe ou tira um animal da vitrine precisa publicar ou recolher as fotos dele.
-  const escreverVisibilidade = async (funcao: string, argumentos: Record<string, unknown>) => { await escrever(funcao, argumentos); await conferirFotos(ctx); };
+  const escreverVisibilidade = async (funcao: string, argumentos: Record<string, unknown>) => { await escrever(funcao, argumentos); await vitrineMudou(ctx); };
   const fotosGravadas = async (id: string): Promise<string[]> =>
     resultado<{ fotos: string[] } | null>(await cliente.from("animais").select("fotos").eq("id", id).maybeSingle())?.fotos ?? [];
   // Uma vez por carga do app, para refazer o que uma aba fechada no meio deixou pendente.
@@ -41,7 +41,7 @@ export function criarAnimaisSupabase(ctx: Contexto): RepositorioAnimais {
       await exigirSessao(ctx);
       const id = await gravarComFotos(ctx, campos.fotos, (fotos) =>
         chamar<string>(cliente, "salvar_animal", { campos: camposAnimalParaLinha({ ...campos, fotos }) }));
-      await conferirFotos(ctx);
+      await vitrineMudou(ctx);
       return id;
     },
     async editarAnimal(id, dados) {
@@ -52,7 +52,7 @@ export function criarAnimaisSupabase(ctx: Contexto): RepositorioAnimais {
         await chamar(cliente, "editar_animal", { p_id: id, campos: camposAnimalParaLinha({ ...campos, fotos }) });
         return fotos;
       });
-      await conferirFotos(ctx, antes.filter((foto) => !depois.includes(foto)));
+      await vitrineMudou(ctx, antes.filter((foto) => !depois.includes(foto)));
     },
     mudarStatus: (id, status) => escreverVisibilidade("mudar_status", { p_id: id, p_status: status }),
     mudarNivel: (id, nivel) => escreverVisibilidade("mudar_nivel", { p_id: id, p_nivel: nivel }),
@@ -61,7 +61,7 @@ export function criarAnimaisSupabase(ctx: Contexto): RepositorioAnimais {
       await exigirSessao(ctx);
       const fotos = await fotosGravadas(id);
       await chamar(cliente, "excluir_animal", { p_id: id });
-      await conferirFotos(ctx, fotos);
+      await vitrineMudou(ctx, fotos);
     },
     meusLares: () => meusLares(ctx),
     salvarLar: (dados, id) => escrever("salvar_lar", { campos: camposLarParaLinha(validar(larEsquema, dados)), p_id: id ?? null }),

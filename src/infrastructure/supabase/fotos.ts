@@ -2,7 +2,7 @@
 // Ver openspec/specs/fotos-dos-animais.
 import { ErroDeUso } from "@/application/erros";
 import type { Animal } from "@/domain/tipos";
-import type { Contexto } from "./contexto";
+import { renovarPaginasPublicas, type Contexto } from "./contexto";
 import { chamar, resultado } from "./erros";
 
 const ORIGINAIS = "fotos";
@@ -100,4 +100,13 @@ export async function conferirFotos(ctx: Contexto, removidas: string[] = []): Pr
     await apagarOriginais(ctx, [...new Set([...removidas, ...apagar])]);
     await Promise.all(publicar.map((caminho) => publicarFoto(ctx, caminho)));
   }, "Falha ao conferir as fotos no Storage");
+}
+
+/** Termina toda escrita que põe, tira ou muda um animal da vitrine: acerta as fotos públicas e renova as páginas guardadas. */
+export async function vitrineMudou(ctx: Contexto, removidas: string[] = []): Promise<void> {
+  try {
+    await conferirFotos(ctx, removidas);
+  } finally {
+    await renovarPaginasPublicas(ctx);
+  }
 }

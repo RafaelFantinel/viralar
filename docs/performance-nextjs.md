@@ -1,6 +1,6 @@
 # Plano de performance: renderização e cache do Next.js
 
-Análise feita em 2026-12-26 sobre Next 16.5.3 (`cacheComponents` e `partialPrefetching` ligados). Nada foi implementado ainda.
+Análise feita em 2026-12-26 sobre Next 16.5.3 (`cacheComponents` e `partialPrefetching` ligados). Implementado em 2026-12-27 na change `performance-nextjs`. O `design.md` dela tem as medições, o que mudou em relação a este plano e o que ficou de fora; daqui para baixo é o texto original.
 Os ganhos são estimativas a partir do código e do build: meça antes e depois.
 
 ## Ponto de partida

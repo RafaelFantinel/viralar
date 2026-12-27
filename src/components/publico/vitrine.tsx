@@ -4,13 +4,14 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Heart, Search, SlidersHorizontal } from "lucide-react";
 import type { Repositorio } from "@/application/portas";
+import type { VitrinePublica } from "@/application/vitrine-publica";
 import { Button } from "@/components/ui/button";
 import { Carregando, Vazio } from "@/components/comum/exibicao";
 import { SELETOR } from "@/components/comum/formulario";
 import { useAcao, useConsulta } from "@/components/dados/provedor-dados";
 import { filtrarAnimais } from "@/domain/filtros";
 import { plural } from "@/domain/texto";
-import type { Animal, OrganizacaoPublica } from "@/domain/tipos";
+import type { Animal } from "@/domain/tipos";
 import { CartaoPublico } from "./cartao-publico";
 import {
   contarFiltrosAtivos, escreverEstado, filtrosVazios, lerEstado, ordenar, ORDENACOES, paraFiltrosDoDominio, POR_PAGINA,
@@ -18,15 +19,11 @@ import {
 } from "./estado-vitrine";
 import { Abertura, BarraRede, GRUPOS_FIXOS, PainelFiltros, type GrupoFiltro } from "./partes-vitrine";
 
-interface DadosVitrine {
-  animais: Animal[];
-  organizacoes: OrganizacaoPublica[];
-  favoritos: string[];
-}
+interface DadosVitrine extends VitrinePublica { favoritos: string[] }
 
 const carregarVitrine = async (r: Repositorio): Promise<DadosVitrine> => {
   const [animais, organizacoes, favoritos] = await Promise.all([r.vitrine.vitrine(), r.vitrine.organizacoes(), r.vitrine.favoritos()]);
-  return { animais, organizacoes, favoritos };
+  return { animais, organizacoes, favoritos, agora: Date.now() };
 };
 
 const rolagemSuave = (): ScrollBehavior => (matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
@@ -64,12 +61,15 @@ function resumirRede({ animais, organizacoes }: DadosVitrine) {
 }
 
 interface PropsVitrine {
+  /** O que o servidor já leu: aparece na hora, e a tela confere com o banco em seguida. */
+  inicial?: VitrinePublica;
   parametros: ParametrosLidos & { toString(): string };
   aoMudarEndereco: (consulta: string) => void;
 }
 
-export function Vitrine({ parametros, aoMudarEndereco }: PropsVitrine) {
-  const consulta = useConsulta(carregarVitrine);
+export function Vitrine({ inicial, parametros, aoMudarEndereco }: PropsVitrine) {
+  const [doServidor] = useState(() => inicial && { ...inicial, favoritos: [] });
+  const consulta = useConsulta(carregarVitrine, [], doServidor);
   const agir = useAcao();
   const { estado, mudar, limite, mostrarMais } = useEstadoDoEndereco(parametros, aoMudarEndereco);
   const [filtrosAbertos, setFiltrosAbertos] = useState(false);
@@ -171,7 +171,7 @@ export function Vitrine({ parametros, aoMudarEndereco }: PropsVitrine) {
                 <div ref={grade}>
                   <div className="grid grid-cols-[repeat(auto-fill,minmax(min(16rem,100%),1fr))] gap-6">
                     {achados.slice(0, limite).map((animal) => (
-                      <CartaoPublico key={animal.id} animal={animal} org={rede.orgPorId[animal.orgId]} favorito={dados.favoritos.includes(animal.id)} aoFavoritar={favoritar} />
+                      <CartaoPublico key={animal.id} agora={dados.agora} animal={animal} org={rede.orgPorId[animal.orgId]} favorito={dados.favoritos.includes(animal.id)} aoFavoritar={favoritar} />
                     ))}
                   </div>
                   {achados.length > limite && (
@@ -198,16 +198,13 @@ function trocarEndereco(consulta: string) {
 }
 
 /** Liga a vitrine ao endereço do navegador. Precisa de <Suspense> acima, por causa de useSearchParams. */
-export function VitrinePeloEndereco() {
-  return <Vitrine parametros={useSearchParams()} aoMudarEndereco={trocarEndereco} />;
+export function VitrinePeloEndereco({ inicial }: { inicial: VitrinePublica }) {
+  return <Vitrine inicial={inicial} parametros={useSearchParams()} aoMudarEndereco={trocarEndereco} />;
 }
 
-/** Aparece no HTML pré-renderizado enquanto o endereço e os dados não chegam, para a abertura não pular. */
-export function VitrineEsperando() {
-  return (
-    <>
-      <Abertura busca="" aoBuscar={() => undefined} />
-      <div className="limite"><Carregando /></div>
-    </>
-  );
+const SEM_FILTROS = new URLSearchParams();
+
+/** Vai no HTML pré-renderizado, onde ainda não há endereço: a lista inteira, sem filtros. */
+export function VitrineSemEndereco({ inicial }: { inicial: VitrinePublica }) {
+  return <Vitrine inicial={inicial} parametros={SEM_FILTROS} aoMudarEndereco={() => undefined} />;
 }

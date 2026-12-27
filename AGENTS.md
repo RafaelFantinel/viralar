@@ -61,7 +61,8 @@ openspec/                 propostas, specs e tarefas
 ```
 
 Caminho de um dado: tela → `useConsulta`/`useAcao` → contrato em `portas.ts` → adaptador do Supabase → RLS ou função do banco. Nos testes, o dublê (`tests/apoio/mock/`) entra no lugar do adaptador.
-Só `provedor-dados.tsx` importa de `@/infrastructure`. Telas nunca acessam um adaptador direto, e nada em `src/` importa de `tests/`.
+Na área pública, a página inicial e a do animal também leem no servidor (`vitrine-publica.ts`, em cache para todos) e passam o resultado como `inicial`; a tela confere com o banco ao abrir.
+Só `provedor-dados.tsx`, `src/app/acoes.ts` e as páginas públicas que usam `vitrine-publica.ts` importam de `@/infrastructure`. Telas nunca acessam um adaptador direto, e nada em `src/` importa de `tests/`.
 
 ## 5. Convenções
 
@@ -84,7 +85,8 @@ Armadilhas do Next neste projeto:
 - Endereço errado do painel cai em `src/app/painel/[...resto]/page.tsx`, que leva ao `not-found.tsx` da casca. Falha de tela usa `FalhaInesperada` (`src/components/comum/falha-inesperada.tsx`); `error.tsx` recebe `error: unknown` e `retry`.
 - `useParams`, `usePathname` e `useSearchParams` ficam dentro de `<Suspense>` com fallback (`src/app/(publico)/animais/[id]/page.tsx`).
 - Páginas visitadas continuam montadas e ocultas: gere ids com `useId` e feche diálogos com `useAberto` (`src/components/comum/dialogo.tsx`).
-- `localStorage` só existe no navegador; nenhuma página lê os dados no servidor.
+- `localStorage` só existe no navegador; no servidor, só se lê o que é público.
+- `Date.now()` não pode rodar ao pré-renderizar: telas com `inicial` usam o `agora` que vem na leitura.
 
 ## 6. Interface
 
@@ -107,7 +109,8 @@ Armadilhas do Next neste projeto:
 - **Adoção:** o status `adotado` só muda por `registrarAdocao` e `registrarDevolucao`, nunca por `mudarStatus`.
 - **Prazo de guarda:** `interno.apagar_encerradas()` roda todo dia pelo `pg_cron` com a regra de `guardaVencida`. Os 180 dias estão no SQL e em `DIAS_GUARDA_ENCERRADAS`: mude os dois juntos.
 - **Armazenamento:** os dados da rede ficam só no banco; mudança de esquema é uma migração nova em `supabase/migrations/`, nunca edição de uma já aplicada. No navegador ficam só os favoritos (`viralar:favoritos`) e as respostas de "Encontrar meu par" (`viralar:perfil`, na `sessionStorage`). A chave `viralar:v2` do antigo modo demonstração é apagada ao abrir o app (`repositorio-supabase.ts`). O seed só roda no banco local e no de homologação.
-- **Fotos:** `animais.fotos` guarda só caminhos (`<org_id>/<uuid>.jpg`). O original fica no bucket privado `fotos`; o bucket público `vitrine` só tem cópia de quem está na vitrine. Toda escrita que põe ou tira um animal da vitrine termina com `conferirFotos()` (`src/infrastructure/supabase/fotos.ts`). As telas recebem endereços prontos e não usam `next/image` para fotos de animais.
+- **Fotos:** `animais.fotos` guarda só caminhos (`<org_id>/<uuid>.jpg`). O original fica no bucket privado `fotos`; o bucket público `vitrine` só tem cópia de quem está na vitrine. Toda escrita que põe ou tira um animal da vitrine termina com `vitrineMudou()` (`src/infrastructure/supabase/fotos.ts`), que acerta as fotos e renova as páginas guardadas. As telas recebem endereços prontos e não usam `next/image` para fotos de animais.
+- **Páginas guardadas:** `lerVitrinePublica` e `lerAnimalPublico` valem para todos os visitantes. Nunca use ali cookies, cliente com sessão nem função que dependa de quem pergunta. Escrita que muda dado público chama `vitrineMudou()` ou `renovarPaginasPublicas()`.
 - **Compatibilidade:** pesos em `src/domain/compatibilidade.ts` são provisórios. O cálculo sugere; quem decide é a organização.
 - **Pagamentos:** não existem no projeto.
 - **Avisos por e-mail:** `interno.disparar_avisos()` roda a cada 5 minutos e chama `enviar-avisos`, que manda pelo Resend. O e-mail leva só contagens: nunca nome, contato, respostas nem animal. Notificação nova nasce `pendente` e entra sozinha na próxima rodada.
