@@ -7,17 +7,17 @@ Os ganhos são estimativas a partir do código e do build: meça antes e depois.
 
 - Rotas sem parâmetro saem estáticas (○); as com `[id]` saem como Partial Prerender (◐).
 - O HTML pré-renderizado leva hero, "Como funciona", topo e rodapé. Os dados chegam depois, pelo `localStorage`, em `useConsulta`.
-- Os dados são de cada navegador. **Não** pré-renderize vitrine ou perfil com `dados-iniciais.ts`: quem já alterou o estado veria dados errados e a hidratação divergiria.
+- **Não** pré-renderize vitrine ou perfil com `dados-iniciais.ts`: são os dados fictícios do dublê de teste, não os do banco.
 - `'use cache'`, `cacheLife`, `cacheTag`, `updateTag`, `revalidateTag` e `generateStaticParams` só têm efeito quando houver dado no servidor (Supabase).
 - Com `cacheComponents`, `export const revalidate` não é aceito; o equivalente ao ISR é `'use cache'` + `cacheLife`.
 
-## Fase atual (mock no navegador)
+## Antes do cache no servidor
 
-Só vale se a demonstração continuar em uso por um tempo; o mock será descartado.
+O mock saiu do app na change `tirar-mock-do-app` (2026-12-26): o item 3 não vale mais. Os itens 1 e 2 continuam valendo.
 
 1. **Primeiros cartões da vitrine sem lazy.** Em `src/components/publico/vitrine.tsx`, passe `preguicosa={false}` para os 2 ou 3 primeiros `CartaoPublico`/`Foto`. Antes, confirme no DevTools em 390px que o LCP é um cartão (o hero móvel tem só `h-52`).
 2. **Prefetch depois do login.** Em `entrar.tsx` e `cadastro.tsx`, `useEffect(() => router.prefetch("/painel"), [router])`: o `router.push` não tem prefetch automático.
-3. **Mock fora do bundle inicial** (só se a medição mostrar peso). O layout raiz importa `criarRepositorioMock` de forma estática; um pedaço compartilhado de ~55 KB gzip leva mock, dados fictícios e Zod para todas as páginas. Carregue com `import()` num `useEffect` em `provedor-dados.tsx`; `repositorio: null` já é tratado como "carregando". Também tira o `JSON.parse` do `localStorage` (que cresce com fotos em data URL) do caminho da hidratação.
+3. ~~**Mock fora do bundle inicial**~~ (resolvido: o mock virou dublê de teste em `tests/apoio/mock/`).
 
 ## Com o Supabase (na change que trouxer o backend)
 

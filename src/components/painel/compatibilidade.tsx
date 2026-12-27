@@ -82,7 +82,7 @@ function ConteudoCompatibilidade({ dados }: { dados: DadosPainel }) {
                   onClick={() => setEscolhido(animal.id)}
                   className="flex w-full items-center gap-3 rounded-raio border-0 bg-transparent p-2 text-left hover:bg-fundo aria-pressed:bg-acao-suave"
                 >
-                  <Foto animal={animal} tamanhos="44px" className="size-11 flex-none rounded-raio object-cover" />
+                  <Foto animal={animal} className="size-11 flex-none rounded-raio object-cover" />
                   <span>
                     <strong>{animal.nome}</strong>
                     <small className="block text-sm text-tinta-2">{!pares.length ? "Ninguém procura esta espécie" : plural(pares.filter((p) => p.nota >= COMPATIBILIDADE_ALTA).length, "combinação alta", "combinações altas")}</small>

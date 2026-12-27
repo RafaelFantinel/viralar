@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useLayoutEffect, useState } from "react";
+import { Suspense, useLayoutEffect, useState, type ReactNode } from "react";
 import { LayoutDashboard, Menu } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -54,13 +54,15 @@ export function Topo() {
   return <Suspense fallback={<ConteudoTopo atual="" />}><TopoComRota /></Suspense>;
 }
 
+const APRESENTACAO = "Rede colaborativa de adoção: cada ONG ou protetor cuida do próprio ambiente e escolhe, animal por animal, o que compartilha.";
+
 export function Rodape() {
   return (
     <footer className="border-t border-linha">
       <div className="limite flex justify-between gap-10 py-10 max-md:flex-col">
         <div>
           <Marca />
-          <p className="mt-3 max-w-[46ch] text-[0.9375rem] text-tinta-2">Protótipo com dados fictícios. Organizações, pessoas e números são inventados; as fotos são do Unsplash.</p>
+          <p className="mt-3 max-w-[46ch] text-[0.9375rem] text-tinta-2">{APRESENTACAO}</p>
         </div>
         <nav aria-label="Rodapé" className="grid grid-cols-[repeat(2,auto)] content-start gap-x-8 gap-y-1 max-xs:grid-cols-1 [&_a]:py-1.5 [&_a]:text-[0.9375rem] [&_a]:text-tinta">
           <Link href="/">Animais para adoção</Link>
@@ -79,5 +81,17 @@ export function PularParaConteudo() {
     <a href="#conteudo" className="fixed top-[-4rem] left-4 z-50 rounded-raio bg-tinta px-4 py-2.5 text-white focus:top-4">
       Ir para o conteúdo
     </a>
+  );
+}
+
+/** Topo, conteúdo e rodapé da área pública. */
+export function MolduraPublica({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <PularParaConteudo />
+      <Topo />
+      <main id="conteudo" tabIndex={-1} className="outline-0">{children}</main>
+      <Rodape />
+    </>
   );
 }

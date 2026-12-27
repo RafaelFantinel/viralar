@@ -1,7 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import type { FormEvent } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { z } from "zod";
@@ -10,13 +8,12 @@ import { ajustesEsquema } from "@/application/esquemas";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ICONE, IconeNivel } from "@/components/comum/exibicao";
-import { Dialogo, useAberto } from "@/components/comum/dialogo";
 import { AREA, Campo, ENTRADA, focarPrimeiroErro, GRADE_CAMPOS, LARGO, OPCAO_NIVEL } from "@/components/comum/formulario";
 import { useAcao } from "@/components/dados/provedor-dados";
 import { NIVEIS } from "@/domain/rotulos";
 import type { Nivel, Organizacao } from "@/domain/tipos";
 import { BLOCO, Cabecalho, ComOrg, TITULO_BLOCO } from "./comum";
-import { esquecerPerfil } from "@/components/publico/perfil-salvo";
+import { ExcluirConta } from "./excluir-conta";
 
 type DadosAjustes = z.output<typeof ajustesEsquema>;
 type Texto = "nome" | "responsavel" | "cidade" | "telefone";
@@ -88,36 +85,16 @@ function FormularioAjustes({ org }: { org: Organizacao }) {
   );
 }
 
-function Recomecar() {
-  const agir = useAcao();
-  const router = useRouter();
-  const dialogo = useAberto();
-  async function confirmar(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (!(await agir((r) => r.sessao.recomecar())).ok) return;
-    esquecerPerfil();
-    router.push("/entrar");
-  }
-  return (
-    <section className={cn(BLOCO, "mt-5 flex max-w-[56rem] items-center justify-between gap-4 max-md:flex-col max-md:items-stretch")}>
-      <div>
-        <h2 className="text-[1.0625rem]">Recomeçar demonstração</h2>
-        <p className="text-tinta-2">Apaga tudo o que foi feito neste navegador e volta aos dados iniciais.</p>
-      </div>
-      <Button className="text-vermelho" onClick={dialogo.abrir}>Recomeçar</Button>
-      <Dialogo aberto={dialogo.aberto} aoMudar={dialogo.setAberto} titulo="Recomeçar a demonstração?" confirmar="Apagar e recomeçar" perigo aoEnviar={confirmar}>
-        <p>Cadastros, fotos e solicitações criados neste navegador serão perdidos.</p>
-      </Dialogo>
-    </section>
-  );
-}
-
 export function Ajustes() {
   return (
     <>
       <Cabecalho titulo="Ajustes" texto="Dados que aparecem na vitrine e preferências do seu ambiente." />
-      <ComOrg>{(org) => <FormularioAjustes key={org.id} org={org} />}</ComOrg>
-      <Recomecar />
+      <ComOrg>{(org) => (
+        <div className="grid max-w-[56rem] gap-10">
+          <FormularioAjustes key={org.id} org={org} />
+          <ExcluirConta org={org} />
+        </div>
+      )}</ComOrg>
     </>
   );
 }

@@ -91,11 +91,15 @@ A tela Lares SHALL listar os lares da organização com vagas, ocupantes, espéc
 - **THEN** só aparecem os lares dele
 
 ### Requirement: Excluir animal
-A organização SHALL poder excluir um animal próprio, com confirmação; a exclusão SHALL remover também solicitações, movimentações, adoções e notificações ligadas a ele.
+A organização SHALL poder excluir um animal próprio, com confirmação; a exclusão SHALL remover também solicitações, movimentações, adoções, notificações e os arquivos das fotos ligados a ele.
 
 #### Scenario: Excluir com interessados
 - **WHEN** a organização exclui um animal que tem solicitações
 - **THEN** o animal, as solicitações e as notificações dele somem do painel
+
+#### Scenario: Excluir com fotos
+- **WHEN** a organização exclui um animal que tem fotos
+- **THEN** os arquivos das fotos dele não existem mais no servidor
 
 ### Requirement: Histórico de movimentações
 A tela Movimentações SHALL listar as movimentações da organização agrupadas por dia, da mais recente para a mais antiga, com filtro por tipo.

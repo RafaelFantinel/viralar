@@ -1,0 +1,1 @@
+{"action": "create", "reason": "An imported skill shared a name with the built-in /code-review, so it was renamed and its cross-references had to be found by hand. Upstream skill kits will hit this again.", "evidence": "references/evidence-03ee3387.md"}

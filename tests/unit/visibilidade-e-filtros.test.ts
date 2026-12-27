@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { filtrarAnimais } from "@/domain/filtros";
 import { faixaIdade, normalizar, textoIdade } from "@/domain/texto";
 import { estaNaVitrine, podeVer } from "@/domain/visibilidade";
-import { criarDadosIniciais } from "@/infrastructure/mock/dados-iniciais";
+import { criarDadosIniciais } from "../apoio/mock/dados-iniciais";
 
 const AGORA = new Date(2026, 5, 15, 12).getTime();
 const dados = criarDadosIniciais(AGORA);

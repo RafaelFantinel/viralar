@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import type { z } from "zod";
 import {
   ajudaEsquema, ajustesEsquema, animalNovoEsquema, anotacoesEsquema, encerramentoEsquema, entrarEsquema, formularioAdocaoEsquema,
-  interesseEsquema, larEsquema, organizacaoEsquema,
+  interesseEsquema, larEsquema, novaSenhaEsquema, cadastroEsquema, organizacaoEsquema,
 } from "@/application/esquemas";
 import { validar } from "@/application/esquemas/validar";
 import { ErroDeUso } from "@/application/erros";
@@ -15,7 +15,7 @@ const primeiraMensagem = (esquema: z.ZodType, dados: unknown) => {
 };
 
 const perfil = { especie: "", porte: "", moradia: "casa", horasSozinho: 6, energia: 2, experiencia: 1, criancas: false, caes: true, gatos: false, cidade: "Campinas" };
-const interesse = { nome: "Ana Lima", email: "ana@email.example", telefone: "(19) 91234-5678", mensagem: "", perfil, aceite: true, outrosAnimais: false };
+const interesse = { nome: "Ana Lima", email: "ana@email.example", telefone: "(19) 91234-5678", mensagem: "", perfil, aceite: true, verificacao: "token-de-teste", outrosAnimais: false };
 const org = { tipo: "ong", nome: "Patas do Sul", responsavel: "Lia", cidade: "Itu", uf: "sp", telefone: "(11) 91234-5678", email: "patas@x.example", nivelPadrao: "rede" };
 const animal = {
   nome: "Bento", raca: "", historia: "", especie: "cao", sexo: "M", porte: "medio", idadeMeses: 12, energia: 2, horasSozinho: 6, experiencia: 0,
@@ -56,6 +56,19 @@ describe("organização e acesso", () => {
 
   test("should_ask_for_complete_email_when_login_email_is_invalid", () => {
     expect(primeiraMensagem(entrarEsquema, { email: "dora", senha: "x" })).toBe("Use um e-mail completo, como nome@email.com.");
+  });
+
+  test("should_accept_signup_when_password_is_long_enough_and_confirmed", () => {
+    expect(cadastroEsquema.safeParse({ ...org, senha: "segredo-forte", confirmacao: "segredo-forte" }).success).toBe(true);
+  });
+
+  test("should_ask_for_8_characters_when_signup_password_is_short", () => {
+    expect(primeiraMensagem(cadastroEsquema, { ...org, senha: "abc123", confirmacao: "abc123" })).toBe("Use pelo menos 8 caracteres.");
+  });
+
+  test("should_point_to_confirmation_when_passwords_differ", () => {
+    const resultado = novaSenhaEsquema.safeParse({ senha: "segredo-forte", confirmacao: "segredo-fraco" });
+    expect(resultado.error?.issues[0]).toMatchObject({ message: "As senhas não conferem.", path: ["confirmacao"] });
   });
 
   test("should_accept_settings_when_fields_are_valid", () => {

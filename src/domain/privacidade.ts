@@ -3,7 +3,7 @@ import { DIA } from "./rotulos";
 import type { Adocao, Solicitacao } from "./tipos";
 
 /** Muda sempre que o texto da página de privacidade mudar: cada solicitação guarda a versão que a pessoa leu. */
-export const VERSAO_PRIVACIDADE = "2026-12-26";
+export const VERSAO_PRIVACIDADE = "2026-12-29";
 
 /** Prazo provisório: precisa ser confirmado com as organizações e com o jurídico. */
 export const DIAS_GUARDA_ENCERRADAS = 180;

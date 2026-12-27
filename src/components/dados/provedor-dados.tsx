@@ -2,9 +2,11 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
-import { ErroDeUso, mensagemParaPessoa } from "@/application/erros";
+import { ErroDeUso, ErroSemSessao, mensagemParaPessoa } from "@/application/erros";
 import type { Repositorio } from "@/application/portas";
-import { criarRepositorioMock } from "@/infrastructure/mock/repositorio-mock";
+import { criarClienteNavegador } from "@/infrastructure/supabase/cliente";
+import { exigirConfiguracao } from "@/infrastructure/supabase/configuracao";
+import { criarRepositorioSupabase } from "@/infrastructure/supabase/repositorio-supabase";
 
 export interface Avisador {
   sucesso(texto: string): void;
@@ -26,15 +28,21 @@ function registrarSeInesperado(erro: unknown) {
   if (!(erro instanceof ErroDeUso)) console.error("Erro inesperado", erro);
 }
 
+/** Sem o Supabase configurado no build, lança um erro que diz o que falta (o prebuild já barra o build de produção). */
+export function criarRepositorioPadrao(): Repositorio {
+  const cliente = criarClienteNavegador(exigirConfiguracao());
+  return criarRepositorioSupabase({ cliente, armazenamento: localStorage, enderecoDoSite: location.origin });
+}
+
 interface PropsProvedor {
   children: ReactNode;
-  /** Troca a fonte dos dados; por padrão, o mock no localStorage do navegador. */
+  /** Troca a fonte dos dados; por padrão, a escolhida por criarRepositorioPadrao. */
   criarRepositorio?: () => Repositorio;
   avisador?: Avisador;
 }
 
 // O repositório só existe no navegador: no servidor e na primeira renderização as consultas ainda estão carregando.
-export function ProvedorDados({ children, criarRepositorio = () => criarRepositorioMock(localStorage), avisador = avisadorPadrao }: PropsProvedor) {
+export function ProvedorDados({ children, criarRepositorio = criarRepositorioPadrao, avisador = avisadorPadrao }: PropsProvedor) {
   const [repositorio] = useState(() => (typeof window === "undefined" ? null : criarRepositorio()));
   const [versao, setVersao] = useState(0);
   const alterou = useCallback(() => setVersao((v) => v + 1), []);
@@ -94,6 +102,8 @@ export function useAcao() {
     } catch (erro) {
       registrarSeInesperado(erro);
       avisador.erro(mensagemParaPessoa(erro));
+      // A sessão caiu: as consultas rodam de novo, e a casca do painel, sem organização, leva para Entrar.
+      if (erro instanceof ErroSemSessao) alterou();
       return { ok: false };
     }
   }, [repositorio, alterou, avisador]);

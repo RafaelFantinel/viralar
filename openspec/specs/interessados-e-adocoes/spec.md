@@ -72,7 +72,7 @@ A tela Adoções SHALL listar as adoções da organização com animal, adotante
 - **THEN** o animal volta ao cadastro como Indisponível, fora da vitrine, e o histórico mostra "Devolvido por {adotante}"
 
 ### Requirement: Excluir dados do interessado
-A ficha SHALL permitir excluir os dados da pessoa, com confirmação, e retirar a opção de ser considerada para outros animais. A exclusão MUST ser recusada com adoção em vigor. Solicitações encerradas há mais de 180 dias e sem adoção ligada SHALL ser apagadas ao abrir o app. O prazo é provisório.
+A ficha SHALL permitir excluir os dados da pessoa, com confirmação, e retirar a opção de ser considerada para outros animais. A exclusão MUST ser recusada com adoção em vigor. Solicitações encerradas com prazo de guarda vencido SHALL ser apagadas pelo servidor, sem ação da organização.
 
 #### Scenario: Excluir interessado
 - **WHEN** a organização exclui os dados de Renata Campos
@@ -81,3 +81,18 @@ A ficha SHALL permitir excluir os dados da pessoa, com confirmação, e retirar 
 #### Scenario: Isolamento entre organizações
 - **WHEN** Dora Meireles tenta excluir uma solicitação da ONG Focinho Livre
 - **THEN** a operação é recusada e nada muda
+
+### Requirement: Cálculo de compatibilidade
+A nota de compatibilidade SHALL ser a média ponderada dos critérios que se aplicam ao par, limitada a 35 quando há impedimento de convivência, e SHALL cair numa faixa: Alta (80 ou mais), Média (60 ou mais) ou Baixa. Os pesos continuam provisórios, e a nota MUST ser a mesma na ficha do interessado e na tela Compatibilidade.
+
+#### Scenario: Tudo combina
+- **WHEN** todos os critérios aplicáveis têm nota máxima
+- **THEN** a compatibilidade é 100, na faixa Alta
+
+#### Scenario: Impedimento
+- **WHEN** a casa tem crianças e o animal não convive com crianças
+- **THEN** a compatibilidade é no máximo 35, na faixa Baixa
+
+#### Scenario: Isolamento entre organizações
+- **WHEN** a ONG Focinho Livre vê a compatibilidade de um interessado dela
+- **THEN** o cálculo usa só o perfil desse interessado e o animal pedido, e nenhum interessado de outra organização entra na tela

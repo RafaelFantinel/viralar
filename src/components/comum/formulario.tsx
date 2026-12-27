@@ -72,5 +72,5 @@ export const OPCAO_LINHA = "grid cursor-pointer grid-cols-[auto_1fr] items-start
  * Espera um quadro porque o aria-invalid só aparece depois que os erros renderizam.
  */
 export function focarPrimeiroErro(formulario: HTMLFormElement | null) {
-  requestAnimationFrame(() => formulario?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
+  requestAnimationFrame(() => formulario?.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalido="true"]')?.focus());
 }

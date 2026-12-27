@@ -1,0 +1,1 @@
+{"action": "create", "reason": "get_advisors returned SECURITY DEFINER and RLS-without-policy warnings that the viralar design makes intentional; the agent classified them against AGENTS.md section 7 instead of changing grants. A future session needs that triage to avoid breaking the write path.", "evidence": "references/evidence-3eebfad7.md"}

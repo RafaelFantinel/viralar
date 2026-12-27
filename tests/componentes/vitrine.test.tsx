@@ -7,7 +7,7 @@ import type { Repositorio } from "@/application/portas";
 import { ProvedorDados, type Avisador } from "@/components/dados/provedor-dados";
 import { Vitrine } from "@/components/publico/vitrine";
 import { filtrarAnimais } from "@/domain/filtros";
-import { criarRepositorioMock } from "@/infrastructure/mock/repositorio-mock";
+import { criarRepositorioMock } from "../apoio/mock/repositorio-mock";
 import { AGORA, memoria } from "../integration/apoio";
 
 /** Faz o papel do navegador: guarda o endereço que a vitrine escreve e o devolve para ela. */

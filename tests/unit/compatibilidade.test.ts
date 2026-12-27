@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { calcularCompatibilidade, classificarNota } from "@/domain/compatibilidade";
 import type { Perfil } from "@/domain/tipos";
-import { criarDadosIniciais } from "@/infrastructure/mock/dados-iniciais";
+import { criarDadosIniciais } from "../apoio/mock/dados-iniciais";
 
 const dados = criarDadosIniciais(new Date(2026, 5, 15, 12).getTime());
 const animal = (id: string) => dados.animais.find((a) => a.id === id)!;
