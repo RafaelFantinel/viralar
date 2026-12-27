@@ -63,6 +63,11 @@ describe("Aviso de privacidade", () => {
     expect(screen.getByText(/cookie de sessão/)).toBeTruthy();
   });
 
+  test("should_say_where_animal_photos_are_kept_when_page_opens", async () => {
+    montarTela(<Privacidade />);
+    expect(await screen.findByText(/fotos dos animais ficam no mesmo lugar\. Só as de animais na vitrine são públicas/)).toBeTruthy();
+  });
+
   test("should_not_mention_demo_when_privacy_page_opens", async () => {
     montarTela(<Privacidade />);
     await screen.findByRole("heading", { name: "Onde ficam os dados" });

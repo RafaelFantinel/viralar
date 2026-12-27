@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
@@ -93,15 +92,13 @@ function Galeria({ animal }: { animal: Animal }) {
   const indice = atual < animal.fotos.length ? atual : 0;
   return (
     <div>
-      <Foto animal={{ ...animal, fotos: animal.fotos.slice(indice, indice + 1) }} preguicosa={false} tamanhos="(max-width: 960px) 100vw, 640px" className="aspect-square max-h-152 w-full rounded-raio-g object-cover" />
+      <Foto animal={{ ...animal, fotos: animal.fotos.slice(indice, indice + 1) }} preguicosa={false} className="aspect-square max-h-152 w-full rounded-raio-g object-cover" />
       {animal.fotos.length > 1 && (
         <div className="mt-3 flex gap-2">
           {animal.fotos.map((foto, i) => (
             <button key={foto} type="button" aria-label={`Ver foto ${i + 1}`} aria-pressed={i === indice} onClick={() => setAtual(i)} className="overflow-hidden rounded-raio border-2 border-transparent p-0 aria-pressed:border-acao">
-              {foto.startsWith("data:")
-                // eslint-disable-next-line @next/next/no-img-element
-                ? <img src={foto} alt="" width={80} height={80} className="size-18 object-cover" />
-                : <Image src={foto} alt="" width={80} height={80} className="size-18 object-cover" />}
+              {/* eslint-disable-next-line @next/next/no-img-element -- mesmo motivo de Foto, em exibicao.tsx */}
+              <img src={foto} alt="" width={80} height={80} className="size-18 object-cover" />
             </button>
           ))}
         </div>

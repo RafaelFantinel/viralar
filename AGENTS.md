@@ -31,6 +31,7 @@ npm run lint
 npm test                                          # dublê de teste e unidades, sem Docker
 npm run test:watch
 npx supabase db reset                             # recria o banco local com migrações e seed.sql
+npm run seed:fotos                                # envia public/animais ao Storage local; rode depois de start ou db reset
 npm run test:supabase                             # contrato e RLS contra o banco local, um arquivo por vez
 npm run seed:gerar                                # regenera supabase/seed.sql a partir de tests/apoio/mock/dados-iniciais.ts
 npx vitest run tests/unit/compatibilidade.test.ts # um arquivo
@@ -52,7 +53,7 @@ src/components/publico/   telas da área pública
 src/components/painel/    telas do painel
 src/app/                  rotas finas: (publico)/ e painel/
 supabase/                 config.jsonc, migrations/ (tabelas, RLS, funções), seed.sql (gerado), templates/ de e-mail
-scripts/                  gerar-seed.ts, checar-ambiente.ts (prebuild)
+scripts/                  gerar-seed.ts, fotos-do-seed.ts, enviar-fotos-do-seed.ts, checar-ambiente.ts (prebuild)
 tests/                    unit/, componentes/, integration/ (contrato/ roda no dublê e no Supabase; supabase/ só no banco local)
 tests/apoio/mock/         dublê de teste das portas, em memória; dados-iniciais.ts tem os dados fictícios do dublê e do seed
 openspec/                 propostas, specs e tarefas
@@ -101,6 +102,7 @@ Armadilhas do Next neste projeto:
 - **Privacidade:** texto que cita uma pessoa guarda `MARCA_PESSOA` e `pessoaId`, nunca o nome. Mudou o aviso em `/privacidade`? Mude `VERSAO_PRIVACIDADE`. Pendências de LGPD em `.lgpd/gaps.md`.
 - **Adoção:** o status `adotado` só muda por `registrarAdocao` e `registrarDevolucao`, nunca por `mudarStatus`.
 - **Armazenamento:** os dados da rede ficam só no banco; mudança de esquema é uma migração nova em `supabase/migrations/`, nunca edição de uma já aplicada. No navegador ficam só os favoritos (`viralar:favoritos`) e as respostas de "Encontrar meu par" (`viralar:perfil`, na `sessionStorage`). A chave `viralar:v2` do antigo modo demonstração é apagada ao abrir o app (`repositorio-supabase.ts`). O seed só roda no banco local e no de homologação.
+- **Fotos:** `animais.fotos` guarda só caminhos (`<org_id>/<uuid>.jpg`). O original fica no bucket privado `fotos`; o bucket público `vitrine` só tem cópia de quem está na vitrine. Toda escrita que põe ou tira um animal da vitrine termina com `conferirFotos()` (`src/infrastructure/supabase/fotos.ts`). As telas recebem endereços prontos e não usam `next/image` para fotos de animais.
 - **Compatibilidade:** pesos em `src/domain/compatibilidade.ts` são provisórios. O cálculo sugere; quem decide é a organização.
 - **Pagamentos:** não existem no projeto.
 - **Integrações:** só o Supabase. Os únicos e-mails são os de conta (confirmação e recuperação), com modelos em `supabase/templates/`. Avisos por e-mail e WhatsApp são só preferências salvas.

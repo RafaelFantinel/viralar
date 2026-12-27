@@ -137,3 +137,7 @@ A página `/privacidade` SHALL explicar dados, finalidade, quem vê, onde os dad
 #### Scenario: Isolamento entre organizações
 - **WHEN** uma pessoa apaga os dados do navegador
 - **THEN** nenhum dado de nenhuma organização muda
+
+#### Scenario: Onde ficam as fotos
+- **WHEN** alguém abre `/privacidade`
+- **THEN** a página diz que as fotos dos animais ficam no mesmo servidor e que só as de animais na vitrine são públicas

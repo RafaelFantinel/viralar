@@ -23,6 +23,7 @@ Atualizado em 26/12/2026. As referências legais precisam de revisão jurídica.
 | Guarda do painel só no cliente | `proxy.ts` redireciona sem sessão antes de a página carregar (a proteção dos dados continua sendo o RLS) | `src/proxy.ts`, `tests/unit/proxy.test.ts` |
 | Cadastro revelava que um e-mail já tinha conta | Resposta igual à de cadastro novo, sem criar nada nem trocar a senha da conta existente | `src/infrastructure/supabase/sessao.ts`, `tests/integration/supabase/sessao-real.test.ts` |
 | Aviso não citava operador, região nem cookie | Seção "Onde ficam os dados" no modo real: Supabase como operador em São Paulo, Vercel, cookie de sessão | `src/components/publico/privacidade.tsx` |
+| Fotos dentro do banco, sem controle próprio de acesso | Storage com original privado e cópia pública só de animais na vitrine; aviso atualizado (versão 2026-12-28) | `supabase/migrations/20261227000700_fotos.sql`, `tests/integration/supabase/fotos.test.ts` |
 
 ## Decisões provisórias no código
 

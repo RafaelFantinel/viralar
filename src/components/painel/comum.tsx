@@ -95,7 +95,7 @@ interface PropsMiniatura { animal: Animal; linha2?: ReactNode; destino?: string;
 export function Miniatura({ animal, linha2 = resumoAnimal(animal), destino = `/painel/animais/${animal.id}`, className }: PropsMiniatura) {
   return (
     <Link href={destino} className={cn("group/mini inline-flex min-w-0 items-center gap-3 text-inherit no-underline", className)}>
-      <Foto animal={animal} tamanhos="48px" className="size-12 flex-none rounded-raio object-cover" />
+      <Foto animal={animal} className="size-12 flex-none rounded-raio object-cover" />
       <span className="min-w-0">
         <strong className="group-hover/mini:underline group-hover/mini:underline-offset-[0.2em]">{animal.nome}</strong>
         <small className="block text-sm text-tinta-2">{linha2}</small>

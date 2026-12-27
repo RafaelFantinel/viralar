@@ -7,13 +7,16 @@ import type { Animal, OrganizacaoPublica } from "@/domain/tipos";
 import { animalDaLinha, organizacaoPublicaDaLinha } from "./conversao";
 import type { Contexto } from "./contexto";
 import { chamar } from "./erros";
+import { comFotosPublicas } from "./fotos";
 
 // Favoritos são do visitante, que não tem conta: ficam só neste navegador.
 export const CHAVE_FAVORITOS = "viralar:favoritos";
 
 type Linhas = Record<string, unknown>[];
 
-export function criarVitrineSupabase({ cliente, armazenamento }: Contexto): RepositorioVitrine {
+export function criarVitrineSupabase(ctx: Contexto): RepositorioVitrine {
+  const { cliente, armazenamento } = ctx;
+  const animalDaVitrine = (linha: Record<string, unknown>) => comFotosPublicas(ctx, animalDaLinha(linha));
   function favoritos(): string[] {
     try {
       const salvos: unknown = JSON.parse(armazenamento.getItem(CHAVE_FAVORITOS) ?? "[]");
@@ -25,11 +28,11 @@ export function criarVitrineSupabase({ cliente, armazenamento }: Contexto): Repo
   const organizacoes = async (): Promise<OrganizacaoPublica[]> => (await chamar<Linhas>(cliente, "organizacoes_publicas")).map(organizacaoPublicaDaLinha);
   const animalPublico = async (id: string): Promise<Animal | undefined> => {
     const [linha] = await chamar<Linhas>(cliente, "animal_publico", { p_id: id });
-    return linha && animalDaLinha(linha);
+    return linha && animalDaVitrine(linha);
   };
 
   return {
-    vitrine: async () => (await chamar<Linhas>(cliente, "vitrine")).map(animalDaLinha),
+    vitrine: async () => (await chamar<Linhas>(cliente, "vitrine")).map(animalDaVitrine),
     organizacoes,
     animalPublico,
     async enviarInteresse(animalId, dados) {

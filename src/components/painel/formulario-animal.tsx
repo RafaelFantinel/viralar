@@ -78,7 +78,7 @@ function Fotos({ fotos, aoMudar }: { fotos: string[]; aoMudar: (atualizar: (foto
         <ul className="mb-4 grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-3">
           {fotos.map((foto, i) => (
             <li key={`${i}-${foto.slice(-24)}`} className="relative grid justify-items-start gap-2">
-              {/* Data URL ou foto estática: o otimizador não ajuda aqui. */}
+              {/* Imagem recém-escolhida (data URL) ou já reduzida no servidor: o otimizador não ajuda aqui. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={foto} alt={`Foto ${i + 1}`} className="aspect-square w-full rounded-raio object-cover" />
               {i === 0 ? <Etiqueta>Capa</Etiqueta> : <Button size="sm" className="px-2.5 text-sm" onClick={() => aoMudar((atuais) => tornarCapa(atuais, i))}>Usar como capa</Button>}

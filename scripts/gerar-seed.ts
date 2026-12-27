@@ -2,6 +2,7 @@
 // Uso: npm run seed:gerar. O seed só roda no banco local e no de homologação (supabase db reset), nunca no db push.
 import { writeFileSync } from "node:fs";
 import { criarDadosIniciais } from "../tests/apoio/mock/dados-iniciais";
+import { caminhoNoStorage } from "./fotos-do-seed";
 import type { DadosDaRede } from "@/domain/tipos";
 
 /** Senha das contas de demonstração no banco local e de homologação. Não protege nada real. */
@@ -70,7 +71,7 @@ function animais(d: DadosDaRede): string {
   return inserir("public.animais", ["id", "org_id", "nome", "especie", "sexo", "porte", "idade_meses", "raca", "fotos", "energia", "criancas", "caes", "gatos",
     "horas_sozinho", "precisa_quintal", "experiencia", "cadastrado_em", "status", "nivel", "lar_id", "historia", "castrado", "vacinado", "vermifugado"],
   d.animais.map((a) => [
-    ...[a.id, a.orgId, a.nome, a.especie, a.sexo, a.porte, a.idadeMeses, a.raca, a.fotos, a.energia, a.criancas, a.caes, a.gatos, a.horasSozinho, a.precisaQuintal, a.experiencia].map(literal),
+    ...[a.id, a.orgId, a.nome, a.especie, a.sexo, a.porte, a.idadeMeses, a.raca, a.fotos.map((foto) => caminhoNoStorage(a.orgId, foto)), a.energia, a.criancas, a.caes, a.gatos, a.horasSozinho, a.precisaQuintal, a.experiencia].map(literal),
     data(a.cadastradoEm), ...[a.status, a.nivel, a.larId, a.historia, a.castrado, a.vacinado, a.vermifugado].map(literal),
   ]));
 }
