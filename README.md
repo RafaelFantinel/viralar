@@ -41,15 +41,6 @@ Mude `MARCA` em `src/domain/marca.ts`. Títulos das abas, cabeçalhos e textos l
 - Os pesos da compatibilidade são provisórios e precisam ser validados com quem faz adoção. A nota ordena e explica; a decisão é sempre da organização.
 - Todos os dados são fictícios.
 
-## Protótipo original
-
-O protótipo em HTML, CSS e JavaScript puros, que serviu de referência visual e de comportamento, continua em `prototipo/`:
-
-```bash
-cd prototipo && python3 -m http.server 8000   # http://localhost:8000
-node --test prototipo/tests/                  # na raiz do projeto
-```
-
 ## Créditos
 
 Fotos: Unsplash. Ícones: Lucide (ISC). Fonte: Figtree (OFL).
