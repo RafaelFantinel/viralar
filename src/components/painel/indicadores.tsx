@@ -107,7 +107,7 @@ function ConteudoIndicadores({ rede: i, meuFunil }: { rede: DadosIndicadores; me
   ];
   return (
     <>
-      <Cabecalho titulo="Indicadores da rede" texto="Números somados de todas as organizações, sem dados pessoais. Histórico fictício de demonstração." />
+      <Cabecalho titulo="Indicadores da rede" texto="Números somados de todas as organizações, sem dados pessoais." />
       <dl className="mb-5 grid grid-cols-3 rounded-raio-g border border-linha bg-papel max-md:grid-cols-1 [&>div+div]:border-l [&>div+div]:border-linha max-md:[&>div+div]:border-t max-md:[&>div+div]:border-l-0">
         {resumo.map(([numero, rotulo, detalhe]) => (
           <div key={rotulo} className="flex flex-col p-5">

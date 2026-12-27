@@ -2,7 +2,7 @@
 import { createServerClient } from "@supabase/ssr";
 import type { EmailOtpType, SupabaseClient } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
-import { configuracaoDoAmbiente } from "./cliente";
+import { exigirConfiguracao } from "./configuracao";
 
 export interface CookieParaGravar { name: string; value: string; options?: Record<string, unknown> }
 export interface PoteDeCookies {
@@ -10,9 +10,8 @@ export interface PoteDeCookies {
   gravar(cookies: CookieParaGravar[], cabecalhos: Record<string, string>): void;
 }
 
-export function criarClienteServidor(pote: PoteDeCookies): SupabaseClient | null {
-  const config = configuracaoDoAmbiente();
-  if (!config) return null;
+export function criarClienteServidor(pote: PoteDeCookies): SupabaseClient {
+  const config = exigirConfiguracao();
   return createServerClient(config.url, config.chavePublica, {
     cookies: { getAll: () => pote.ler(), setAll: (cookies, cabecalhos) => pote.gravar(cookies, cabecalhos) },
   });
@@ -24,19 +23,16 @@ export const AVISO_LINK_VENCIDO = "link-vencido";
 const DESTINOS: Partial<Record<EmailOtpType, string>> = { email: "/painel", signup: "/painel", recovery: "/entrar/nova-senha" };
 
 /** Troca o token do link por sessão e diz para onde ir. Link vencido, já usado ou adulterado leva ao aviso em Entrar. */
-export async function destinoDoLink(cliente: SupabaseClient | null, tokenHash: string | null, tipo: string | null): Promise<string> {
+export async function destinoDoLink(cliente: SupabaseClient, tokenHash: string | null, tipo: string | null): Promise<string> {
   const vencido = `/entrar?aviso=${AVISO_LINK_VENCIDO}`;
   const destino = tipo ? DESTINOS[tipo as EmailOtpType] : undefined;
-  if (!cliente || !tokenHash || !destino) return vencido;
+  if (!tokenHash || !destino) return vencido;
   const { error } = await cliente.auth.verifyOtp({ token_hash: tokenHash, type: tipo as EmailOtpType });
   return error ? vencido : destino;
 }
 
-/**
- * Renova a sessão a cada pedido e devolve se há alguém entrado. Sem Supabase configurado (demonstração), não faz nada:
- * a guarda continua no navegador, como antes.
- */
-export async function renovarSessao(request: NextRequest): Promise<{ resposta: NextResponse; entrou: boolean | null }> {
+/** Renova a sessão a cada pedido e devolve se há alguém entrado. */
+export async function renovarSessao(request: NextRequest): Promise<{ resposta: NextResponse; entrou: boolean }> {
   let resposta = NextResponse.next({ request });
   const cliente = criarClienteServidor({
     ler: () => request.cookies.getAll(),
@@ -47,7 +43,6 @@ export async function renovarSessao(request: NextRequest): Promise<{ resposta: N
       Object.entries(cabecalhos).forEach(([nome, valor]) => resposta.headers.set(nome, valor));
     },
   });
-  if (!cliente) return { resposta, entrou: null };
   // Nada entre criar o cliente e getClaims: é o getClaims que renova o token e grava os cookies novos.
   const { data } = await cliente.auth.getClaims();
   return { resposta, entrou: Boolean(data?.claims) };

@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
-import { CHAVE_ARMAZENAMENTO } from "@/infrastructure/mock/nucleo";
+import { CHAVE_ARMAZENAMENTO } from "../apoio/mock/nucleo";
 import { memoria, novoRepositorio } from "./apoio";
 
 const camposOrg = { tipo: "ong" as const, nome: "Patas do Sul", responsavel: "Lia", cidade: "Itu", uf: "SP", telefone: "(11) 91234-5678", email: "patas@x.example", nivelPadrao: "vitrine" as const, senha: "segredo-forte" };
@@ -38,8 +38,8 @@ describe("dados iniciais e persistência", () => {
   });
 });
 
-// Só no modo demonstração: e-mail repetido recusado na hora, ambiente aberto sem confirmação e Recomeçar.
-describe("sessão da demonstração", () => {
+// Só no dublê: e-mail repetido recusado na hora e ambiente aberto sem confirmação. No Supabase, sessao-real.test.ts.
+describe("sessão do dublê", () => {
   test("should_reject_new_org_when_email_is_already_used", async () => {
     const repositorio = await novoRepositorio();
     await expect(repositorio.sessao.cadastrarOrganizacao({ ...camposOrg, email: "contato@focinholivre.example" })).rejects.toThrow(/Já existe/);
@@ -50,13 +50,6 @@ describe("sessão da demonstração", () => {
     await repositorio.sessao.cadastrarOrganizacao(camposOrg);
     const listas = await Promise.all([repositorio.animais.meusAnimais(), repositorio.animais.meusLares(), repositorio.solicitacoes.minhasSolicitacoes(), repositorio.solicitacoes.minhasAdocoes()]);
     expect(listas.map((l) => l.length)).toEqual([0, 0, 0, 0]);
-  });
-
-  test("should_return_initial_showcase_when_demo_is_restarted", async () => {
-    const repositorio = await novoRepositorio("focinho");
-    await repositorio.animais.excluirAnimal("a21");
-    await repositorio.sessao.recomecar();
-    expect([(await repositorio.vitrine.vitrine()).length, await repositorio.sessao.orgAtual()]).toEqual([35, null]);
   });
 
 });

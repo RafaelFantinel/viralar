@@ -1,6 +1,6 @@
-import type { Armazenamento, CamposInteresse, Repositorio } from "@/application/portas";
+import type { Armazenamento, CamposInteresse } from "@/application/portas";
 import type { Perfil } from "@/domain/tipos";
-import { criarRepositorioMock } from "@/infrastructure/mock/repositorio-mock";
+import { criarRepositorioMock, type RepositorioDeTeste } from "../apoio/mock/repositorio-mock";
 
 export const AGORA = new Date(2026, 5, 15, 12).getTime();
 
@@ -16,12 +16,13 @@ export function memoria(): Memoria {
       if (this.cheia) throw new Error("QuotaExceeded");
       mapa.set(k, v);
     },
+    removeItem: (k) => { mapa.delete(k); },
   };
 }
 
-export async function novoRepositorio(orgId?: string, armazenamento: Armazenamento = memoria()): Promise<Repositorio> {
+export async function novoRepositorio(orgId?: string, armazenamento: Armazenamento = memoria()): Promise<RepositorioDeTeste> {
   const repositorio = criarRepositorioMock(armazenamento, () => AGORA);
-  if (orgId) await repositorio.sessao.entrar(orgId);
+  if (orgId) await repositorio.entrarComo(orgId);
   return repositorio;
 }
 

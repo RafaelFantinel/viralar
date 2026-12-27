@@ -3,7 +3,7 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { Cadastro } from "@/components/publico/cadastro";
-import { comoReal, montarTela } from "./apoio-telas";
+import { comSessao, montarTela } from "./apoio-telas";
 
 const navegacao = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => navegacao, usePathname: () => "/cadastro", useSearchParams: () => new URLSearchParams(), useParams: () => ({}) }));
@@ -24,33 +24,33 @@ async function preencher(senha = "segredo-forte", confirmacao = senha) {
 beforeEach(() => navegacao.push.mockClear());
 
 describe("Criar ambiente", () => {
-  test("should_open_panel_right_away_when_mode_is_demo", async () => {
+  test("should_open_panel_right_away_when_email_needs_no_confirmation", async () => {
     montarTela(<Cadastro />);
     await preencher();
     await waitFor(() => expect(navegacao.push).toHaveBeenCalledWith("/painel"));
   });
 
-  test("should_ask_to_confirm_email_and_stay_out_of_panel_when_mode_is_real", async () => {
-    montarTela(<Cadastro />, (r) => comoReal(r, { cadastrarOrganizacao: async () => ({ confirmarEmail: true }) }));
+  test("should_ask_to_confirm_email_and_stay_out_of_panel_when_signup_is_sent", async () => {
+    montarTela(<Cadastro />, (r) => comSessao(r, { cadastrarOrganizacao: async () => ({ confirmarEmail: true }) }));
     await preencher();
     expect([(await screen.findByRole("heading", { name: "Confirme o seu e-mail" })).textContent, navegacao.push.mock.calls.length]).toEqual(["Confirme o seu e-mail", 0]);
   });
 
-  test("should_hide_demo_warning_when_mode_is_real", async () => {
-    montarTela(<Cadastro />, (r) => comoReal(r));
+  test("should_not_mention_demo_when_signup_opens", async () => {
+    montarTela(<Cadastro />);
     await screen.findByLabelText("Senha");
-    expect(screen.queryByText(/Demonstração: os dados ficam só neste navegador/)).toBeNull();
+    expect(screen.queryByText(/demonstração/i)).toBeNull();
   });
 
   test("should_point_to_short_password_and_send_nothing_when_password_has_6_characters", async () => {
     const cadastrar = vi.fn(async () => ({ confirmarEmail: true }));
-    montarTela(<Cadastro />, (r) => comoReal(r, { cadastrarOrganizacao: cadastrar }));
+    montarTela(<Cadastro />, (r) => comSessao(r, { cadastrarOrganizacao: cadastrar }));
     await preencher("abc123");
     expect([await screen.findByText("Use pelo menos 8 caracteres."), cadastrar.mock.calls.length]).toEqual([expect.anything(), 0]);
   });
 
   test("should_point_to_confirmation_when_passwords_differ", async () => {
-    montarTela(<Cadastro />, (r) => comoReal(r));
+    montarTela(<Cadastro />);
     await preencher("segredo-forte", "segredo-fraco");
     expect(await screen.findByText("As senhas não conferem.")).toBeTruthy();
   });

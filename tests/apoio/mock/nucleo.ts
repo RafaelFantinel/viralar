@@ -1,9 +1,9 @@
-// Estado da demonstração: persiste no armazenamento do navegador e aplica o isolamento entre organizações.
-// Na versão real, este papel é do backend (autenticação e regras de acesso por linha).
+// Estado do dublê de teste: guarda a rede num armazenamento em memória e aplica o isolamento entre organizações,
+// como o Supabase faz com RLS e funções do banco. A suíte de contrato confere que os dois se comportam igual.
 import { ErroDeUso, ErroSemSessao } from "@/application/erros";
 import type { Armazenamento } from "@/application/portas";
 import type { Animal, DadosDaRede, TipoMovimentacao, TipoNotificacao } from "@/domain/tipos";
-import { atualizarDados } from "./atualizacao";
+import { apagarVencidas } from "./retencao";
 import { criarDadosIniciais } from "./dados-iniciais";
 
 export const CHAVE_ARMAZENAMENTO = "viralar:v2";
@@ -14,7 +14,6 @@ export interface Nucleo {
   ler(): DadosDaRede;
   /** Aplica a operação numa cópia e só troca o estado depois de gravar com sucesso. */
   alterar<T>(operacao: (rascunho: DadosDaRede) => T): T;
-  substituir(dados: DadosDaRede): void;
   agora(): number;
   novoId(prefixo: string): string;
   orgLogada(): string;
@@ -24,7 +23,7 @@ export interface Nucleo {
   notificar(rascunho: DadosDaRede, orgId: string, tipo: TipoNotificacao, texto: string, link: string, detalhe?: string, pessoaId?: string): void;
 }
 
-// O que venceu ou mudou de formato precisa sair também do armazenamento, não só da memória.
+// O que venceu precisa sair também do armazenamento, não só da memória.
 function regravarSeMudou(armazenamento: Armazenamento, salvo: string, dados: DadosDaRede) {
   const atual = JSON.stringify(dados);
   if (atual === salvo) return;
@@ -39,12 +38,12 @@ function carregar(armazenamento: Armazenamento, agora: number): DadosDaRede {
   try {
     const salvo = armazenamento.getItem(CHAVE_ARMAZENAMENTO);
     if (salvo) {
-      const dados = atualizarDados(JSON.parse(salvo) as DadosDaRede, agora);
+      const dados = apagarVencidas(JSON.parse(salvo) as DadosDaRede, agora);
       regravarSeMudou(armazenamento, salvo, dados);
       return dados;
     }
   } catch (erro) {
-    console.warn("Estado salvo ilegível; recriando a demonstração.", erro);
+    console.warn("Estado salvo ilegível; recriando os dados iniciais.", erro);
   }
   return criarDadosIniciais(agora);
 }
@@ -75,7 +74,6 @@ export function criarNucleo(armazenamento: Armazenamento, relogio: () => number 
       gravar(rascunho);
       return resultado;
     },
-    substituir: gravar,
     agora: relogio,
     novoId: (prefixo) => `${prefixo}${relogio().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
     orgLogada,

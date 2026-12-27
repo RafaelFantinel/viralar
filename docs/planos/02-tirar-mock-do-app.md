@@ -3,6 +3,7 @@
 **Objetivo:** o app usa sempre o Supabase. Sem modo demonstração, sem dados da rede no `localStorage`.
 **Depende de:** plano 1.
 **Pede aprovação** (`AGENTS.md` §8): muda `src/application/portas.ts` e o formato dos dados salvos.
+**Change:** `openspec/changes/tirar-mock-do-app/` (opção A, mock como dublê de teste).
 
 ## Por quê
 

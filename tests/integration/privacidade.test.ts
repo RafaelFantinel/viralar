@@ -2,9 +2,9 @@ import { describe, expect, test } from "vitest";
 import { DIAS_GUARDA_ENCERRADAS } from "@/domain/privacidade";
 import { DIA } from "@/domain/rotulos";
 import type { DadosDaRede } from "@/domain/tipos";
-import { criarDadosIniciais } from "@/infrastructure/mock/dados-iniciais";
-import { CHAVE_ARMAZENAMENTO } from "@/infrastructure/mock/nucleo";
-import { criarRepositorioMock } from "@/infrastructure/mock/repositorio-mock";
+import { criarDadosIniciais } from "../apoio/mock/dados-iniciais";
+import { CHAVE_ARMAZENAMENTO } from "../apoio/mock/nucleo";
+import { criarRepositorioMock } from "../apoio/mock/repositorio-mock";
 import { AGORA, interesse, memoria, novoRepositorio } from "./apoio";
 
 
@@ -14,7 +14,7 @@ describe("exclusão de pessoas no armazenamento", () => {
     const armazenamento = memoria();
     const r = await novoRepositorio(undefined, armazenamento);
     const id = await r.vitrine.enviarInteresse("a21", { ...interesse("zuleica@email.example"), nome: "Zuleica Prates" });
-    await r.sessao.entrar("focinho");
+    await r.entrarComo("focinho");
     await r.solicitacoes.excluirSolicitacao(id);
     expect(armazenamento.getItem(CHAVE_ARMAZENAMENTO)).not.toMatch(/zuleica/i);
   });
@@ -36,7 +36,7 @@ describe("exclusão de pessoas no armazenamento", () => {
 
 });
 
-describe("dados já salvos no navegador", () => {
+describe("dados já salvos no dublê", () => {
   function abrirSalvo(mudar: (dados: DadosDaRede) => void) {
     const armazenamento = memoria();
     const dados = criarDadosIniciais(AGORA);
@@ -51,15 +51,4 @@ describe("dados já salvos no navegador", () => {
     expect(armazenamento.getItem(CHAVE_ARMAZENAMENTO)).not.toContain("Otávio Pires");
   });
 
-  test("should_convert_old_texts_and_fields_when_saved_before_this_version", async () => {
-    const { armazenamento, r } = abrirSalvo((d) => {
-      d.solicitacoes.forEach((s) => { for (const campo of ["outrosAnimais", "privacidade", "encerradaEm"]) Reflect.deleteProperty(s, campo); });
-      d.movimentacoes.push({ id: "mx", orgId: "focinho", animalId: "a57", tipo: "devolucao", texto: "Devolvido por Família Duarte", data: AGORA });
-      d.notificacoes = [{ id: "nx", orgId: "focinho", tipo: "interesse", texto: "Renata Campos quer adotar Tonha", detalhe: "", link: "/painel/interessados/s1", data: AGORA, lida: false }];
-    });
-    const salvo = JSON.parse(armazenamento.getItem(CHAVE_ARMAZENAMENTO)!) as DadosDaRede;
-    expect([salvo.movimentacoes.at(-1)!.texto, salvo.notificacoes[0].texto]).toEqual(["Devolvido por {pessoa}", "{pessoa} quer adotar Tonha"]);
-    expect((await r.rede.minhasNotificacoes())[0].texto).toBe("Renata Campos quer adotar Tonha");
-    expect((await r.solicitacoes.minhasSolicitacoes()).every((s) => !s.outrosAnimais && s.privacidade === null)).toBe(true);
-  });
 });

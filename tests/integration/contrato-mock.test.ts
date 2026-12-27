@@ -5,10 +5,12 @@ import { contratoInteresseEAdocao } from "./contrato/interesse-e-adocao";
 import { contratoPrivacidade } from "./contrato/privacidade";
 import { contratoSessao } from "./contrato/sessao";
 import { AGORA, novoRepositorio } from "./apoio";
+import type { RepositorioDeTeste } from "../apoio/mock/repositorio-mock";
 
 const fabricaMock: Fabrica = {
   abrir: (orgId) => novoRepositorio(orgId),
-  entrarComo: (repositorio, orgId) => repositorio.sessao.entrar(orgId),
+  // A suíte só recebe repositórios criados por abrir(), que são do dublê.
+  entrarComo: (repositorio, orgId) => (repositorio as RepositorioDeTeste).entrarComo(orgId),
   senha: "qualquer",
   agora: () => AGORA,
 };

@@ -6,7 +6,7 @@ import { motivoParaNaoReceber } from "@/domain/lares";
 import { NIVEIS, STATUS } from "@/domain/rotulos";
 import type { Animal, DadosDaRede } from "@/domain/tipos";
 import { animalSemGestao, organizacaoPublica, podeVer } from "@/domain/visibilidade";
-import { PREFIXO_INTERESSADO } from "./atualizacao";
+import { PREFIXO_INTERESSADO } from "./retencao";
 import type { Nucleo } from "./nucleo";
 import { MARCA_PESSOA, preencherNomes } from "@/domain/pessoas";
 

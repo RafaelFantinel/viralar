@@ -147,7 +147,6 @@ function Confirmacao({ animal, org, nome }: { animal: Animal; org: OrganizacaoPu
       <div>
         <h1 ref={titulo} tabIndex={-1} className="text-[2.25rem] outline-0">Pronto, {nome.split(" ")[0]}. {org.nome} recebeu seu interesse.</h1>
         <p className="mt-4 max-w-[60ch]">Agora a organização lê suas respostas e entra em contato pelo WhatsApp ou e-mail que você informou.</p>
-        <p className="mt-4 max-w-[60ch]">Como esta é uma demonstração, o pedido ficou só neste navegador e ninguém vai entrar em contato.</p>
         <p className="mt-4 max-w-[60ch]">Até a adoção ser confirmada, {animal.nome} continua na vitrine e outras pessoas podem se interessar.</p>
         <div className="mt-7 flex flex-wrap gap-3">
           <Link className={buttonVariants({ variant: "primario" })} href="/">Voltar para a vitrine</Link>

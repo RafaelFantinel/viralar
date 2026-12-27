@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { contarFunil, indicadoresDaRede, montarIndicadores } from "@/domain/indicadores";
 import { motivoParaNaoReceber, ocupacaoDoLar } from "@/domain/lares";
 import type { Organizacao } from "@/domain/tipos";
-import { criarDadosIniciais } from "@/infrastructure/mock/dados-iniciais";
+import { criarDadosIniciais } from "../apoio/mock/dados-iniciais";
 
 const AGORA = new Date(2026, 5, 15, 12).getTime();
 const novosDados = () => criarDadosIniciais(AGORA);

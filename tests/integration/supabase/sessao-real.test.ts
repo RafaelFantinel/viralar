@@ -56,13 +56,6 @@ describe("conta no modo real", () => {
     expect(await mensagemDe(novoRepositorio().sessao.entrarComEmail(EMAILS_SEED.caio, SENHA_SEED))).toBe(MENSAGEM_NAO_ENTROU);
   });
 
-  test("should_refuse_demo_only_actions_when_mode_is_real", async () => {
-    const r = novoRepositorio();
-    const [entrar, recomecar] = await Promise.all([mensagemDe(r.sessao.entrar("dora")), mensagemDe(r.sessao.recomecar())]);
-    expect({ modo: r.sessao.modo, contas: await r.sessao.contasDemo(), entrar, recomecar })
-      .toEqual({ modo: "real", contas: [], entrar: "Disponível só na demonstração.", recomecar: "Disponível só na demonstração." });
-  });
-
   test("should_answer_neutrally_when_recovery_is_asked_for_any_email", async () => {
     const r = novoRepositorio();
     const respostas = await Promise.all([mensagemDe(r.sessao.recuperarSenha(EMAILS_SEED.focinho)), mensagemDe(r.sessao.recuperarSenha("ninguem@x.example"))]);

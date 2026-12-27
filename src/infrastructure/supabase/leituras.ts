@@ -6,7 +6,7 @@ import { resultado } from "./erros";
 
 type Linhas = Record<string, unknown>[];
 
-/** Linhas da tabela em ordem de criação, como o modo demonstração as guarda. */
+/** Linhas da tabela em ordem de criação, como o dublê de teste as guarda. */
 export async function lerProprios<T>(ctx: Contexto, tabela: string, ordem: string, converter: (l: Record<string, unknown>) => T): Promise<T[]> {
   await exigirSessao(ctx);
   const linhas = resultado<Linhas>(await ctx.cliente.from(tabela).select("*").order(ordem).order("id"));

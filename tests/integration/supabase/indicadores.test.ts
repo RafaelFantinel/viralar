@@ -1,7 +1,7 @@
 // Os agregados do banco têm de bater com os do domínio, que o modo demonstração usa, sobre os mesmos dados.
 import { beforeAll, describe, expect, test } from "vitest";
 import { contarAgregados, montarIndicadores } from "@/domain/indicadores";
-import { criarDadosIniciais } from "@/infrastructure/mock/dados-iniciais";
+import { criarDadosIniciais } from "../../apoio/mock/dados-iniciais";
 import { agregadosDoBanco, type IndicadoresDoBanco } from "@/infrastructure/supabase/indicadores";
 import { clienteDaConta, EMAILS_SEED, recriarDados } from "./ambiente";
 

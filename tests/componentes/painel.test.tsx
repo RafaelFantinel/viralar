@@ -12,19 +12,19 @@ import { Interessados } from "@/components/painel/interessados";
 import { NovoAnimal } from "@/components/painel/formulario-animal";
 import { Cadastro } from "@/components/publico/cadastro";
 import { Entrar } from "@/components/publico/entrar";
-import { criarRepositorioMock } from "@/infrastructure/mock/repositorio-mock";
+import { criarRepositorioMock } from "../apoio/mock/repositorio-mock";
 import { AGORA, memoria } from "../integration/apoio";
-import { comoReal } from "./apoio-telas";
 
 const navegacao = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => navegacao, usePathname: () => "/painel", useSearchParams: () => new URLSearchParams(), useParams: () => ({}) }));
 
 async function montar(conteudo: ReactNode, orgId?: string, ajustar: (r: Repositorio) => Repositorio = (r) => r) {
-  const repositorio: Repositorio = ajustar(criarRepositorioMock(memoria(), () => AGORA));
-  if (orgId) await repositorio.sessao.entrar(orgId);
+  const mock = criarRepositorioMock(memoria(), () => AGORA);
+  if (orgId) await mock.entrarComo(orgId);
+  const repositorio = ajustar(mock);
   const avisador = { sucesso: vi.fn(), erro: vi.fn() } satisfies Avisador;
   render(<ProvedorDados criarRepositorio={() => repositorio} avisador={avisador}>{conteudo}</ProvedorDados>);
-  return { repositorio, avisador };
+  return { repositorio, mock, avisador };
 }
 
 describe("Guarda do painel", () => {
@@ -110,9 +110,11 @@ describe("Quadro de interessados", () => {
 describe("Entrar e criar ambiente", () => {
   beforeEach(() => navegacao.push.mockClear());
 
-  test("should_open_panel_when_demo_account_is_chosen", async () => {
+  test("should_open_panel_when_email_is_known", async () => {
     const { repositorio } = await montar(<Entrar />);
-    await userEvent.click(await screen.findByRole("button", { name: /Dora Meireles/ }));
+    await userEvent.type(await screen.findByLabelText("E-mail"), "dora@protetora.example");
+    await userEvent.type(screen.getByLabelText("Senha"), "qualquer");
+    await userEvent.click(screen.getByRole("button", { name: "Entrar" }));
     await waitFor(() => expect(navegacao.push).toHaveBeenCalledWith("/painel"));
     expect((await repositorio.sessao.orgAtual())?.id).toBe("dora");
   });
@@ -142,28 +144,23 @@ describe("Entrar e criar ambiente", () => {
   });
 });
 
-describe("Sessão e modo no painel", () => {
+describe("Sessão no painel", () => {
   beforeEach(() => { navegacao.replace.mockClear(); navegacao.push.mockClear(); });
 
   test("should_save_nothing_and_go_to_sign_in_when_session_ended_elsewhere", async () => {
-    const { repositorio } = await montar(<CascaPainel caminho="/painel/ajustes"><Ajustes /></CascaPainel>, "focinho");
+    const { repositorio, mock } = await montar(<CascaPainel caminho="/painel/ajustes"><Ajustes /></CascaPainel>, "focinho");
     const nome = await screen.findByLabelText("Nome na vitrine");
     await repositorio.sessao.sair(); // encerrada fora da tela, sem avisar o app
     await userEvent.clear(nome);
     await userEvent.type(nome, "Nome Novo");
     await userEvent.click(screen.getByRole("button", { name: "Salvar ajustes" }));
     await waitFor(() => expect(navegacao.replace).toHaveBeenCalledWith("/entrar"));
-    await repositorio.sessao.entrar("focinho");
+    await mock.entrarComo("focinho");
     expect((await repositorio.sessao.orgAtual())?.nome).not.toBe("Nome Novo");
   });
 
-  test("should_offer_restart_when_mode_is_demo", async () => {
+  test("should_not_offer_restart_when_settings_open", async () => {
     await montar(<CascaPainel caminho="/painel/ajustes"><Ajustes /></CascaPainel>, "focinho");
-    expect(await screen.findByRole("button", { name: "Recomeçar" })).toBeTruthy();
-  });
-
-  test("should_hide_restart_when_mode_is_real", async () => {
-    await montar(<CascaPainel caminho="/painel/ajustes"><Ajustes /></CascaPainel>, "focinho", (r) => comoReal(r));
     await screen.findByRole("button", { name: "Salvar ajustes" });
     expect(screen.queryByRole("button", { name: "Recomeçar" })).toBeNull();
   });

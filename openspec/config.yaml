@@ -3,11 +3,11 @@ skillsScope: project
 
 context: |
   Escreva todos os artefatos em português do Brasil.
-  Fase atual: app Next.js com contratos assíncronos em src/application/ e dois
-  adaptadores: Supabase (Auth, Postgres com RLS, escrita por funções do banco)
-  no modo real e mock no localStorage no modo demonstração, escolhido pelas
-  variáveis de build. Regra nova vale nos dois e entra primeiro como teste de
-  contrato. Outro backend ou outra integração só com uma change própria.
+  Fase atual: app Next.js com contratos assíncronos em src/application/ e um
+  adaptador, o Supabase (Auth, Postgres com RLS, escrita por funções do banco).
+  Os testes usam um dublê dos mesmos contratos em tests/apoio/mock/. Regra nova
+  entra primeiro como teste de contrato, que roda no dublê e no Supabase local.
+  Outro backend ou outra integração só com uma change própria.
   Todos os dados são fictícios. Não invente depoimentos, métricas nem resultados.
   Regras de negócio que valem em toda change:
   - Cada organização tem ambiente isolado; nenhuma vê dados de outra.
@@ -30,4 +30,4 @@ operations:
   apply:
     guidance:
       - Rodar npm test depois de cada tarefa que mexer em src/.
-      - Não fazer commit; aguardar aprovação do usuário.
+      - Quando finalizar, fazer commit das alterações e rodar openspec archive, mas nunca fazer push sem aprovação

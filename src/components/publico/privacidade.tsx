@@ -1,7 +1,5 @@
 "use client";
 
-import type { ModoDados } from "@/application/portas";
-import { useModo } from "@/components/dados/provedor-dados";
 import { MARCA } from "@/domain/marca";
 import { DIAS_GUARDA_ENCERRADAS, VERSAO_PRIVACIDADE } from "@/domain/privacidade";
 import { ApagarDados } from "./apagar-dados";
@@ -44,38 +42,27 @@ const DIREITOS: Secao = {
   ],
 };
 
-// Enquanto o modo não é conhecido (servidor e primeira renderização), a regra sai sem dizer quando a limpeza roda.
-const QUANDO_APAGA: Record<ModoDados, string> = {
-  demonstracao: `, na próxima vez que o ${MARCA} for aberto`,
-  real: "",
+const PRAZOS: Secao = {
+  titulo: "Por quanto tempo",
+  itens: [
+    `Pedidos encerrados são apagados ${DIAS_GUARDA_ENCERRADAS} dias depois do encerramento.`,
+    "Pedidos que viraram adoção ficam guardados com o histórico do animal, mesmo que ele seja devolvido.",
+    "A organização pode apagar antes os dados de um interessado sem adoção em vigor ou de um lar.",
+    "As respostas de “Encontrar meu par” ficam só nesta aba e somem quando ela é fechada.",
+  ],
 };
 
-function prazos(modo: ModoDados | null): Secao {
-  return {
-    titulo: "Por quanto tempo",
-    itens: [
-      `Pedidos encerrados são apagados ${DIAS_GUARDA_ENCERRADAS} dias depois do encerramento${modo ? QUANDO_APAGA[modo] : ""}.`,
-      "Pedidos que viraram adoção ficam guardados com o histórico do animal, mesmo que ele seja devolvido.",
-      "A organização pode apagar antes os dados de um interessado sem adoção em vigor ou de um lar.",
-      "As respostas de “Encontrar meu par” ficam só nesta aba e somem quando ela é fechada.",
-    ],
-  };
-}
+const AVISO = `Ainda não há um responsável pelo tratamento nem um canal de atendimento definidos para o ${MARCA}. Os dois precisam constar aqui antes de o serviço receber dados reais.`;
 
-const AVISO: Record<ModoDados, string> = {
-  demonstracao: `O ${MARCA} é uma demonstração. O que você preenche fica só neste navegador e não chega a nenhuma organização. Por isso ainda não há um responsável pelo tratamento nem um canal de atendimento; os dois precisam constar aqui antes de o serviço receber dados reais.`,
-  real: `Ainda não há um responsável pelo tratamento nem um canal de atendimento definidos para o ${MARCA}. Os dois precisam constar aqui antes de o serviço receber dados reais.`,
-};
+const SECOES = [PEDIMOS, QUEM_VE, ONDE_FICAM, PRAZOS, DIREITOS];
 
 export function Privacidade() {
-  const modo = useModo();
-  const secoes = [PEDIMOS, QUEM_VE, ...(modo === "real" ? [ONDE_FICAM] : []), prazos(modo), DIREITOS];
   return (
     <div className="limite max-w-[46rem] pt-6 pb-20">
       <h1 className="text-[2.25rem] tracking-[-0.025em]">Aviso de privacidade</h1>
       <p className="mt-2 text-tinta-2">Versão de {VERSAO_PRIVACIDADE.split("-").reverse().join("/")}.</p>
-      {modo && <p className="mt-5 rounded-raio bg-ambar-suave px-4 py-3 text-ambar">{AVISO[modo]}</p>}
-      {secoes.map(({ titulo, itens }) => (
+      <p className="mt-5 rounded-raio bg-ambar-suave px-4 py-3 text-ambar">{AVISO}</p>
+      {SECOES.map(({ titulo, itens }) => (
         <section key={titulo} className="mt-9">
           <h2>{titulo}</h2>
           <ul className="mt-3 grid list-disc gap-2 pl-5">{itens.map((item) => <li key={item}>{item}</li>)}</ul>

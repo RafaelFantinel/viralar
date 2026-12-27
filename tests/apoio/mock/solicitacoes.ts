@@ -4,7 +4,7 @@ import { validar } from "@/application/esquemas/validar";
 import type { RepositorioSolicitacoes } from "@/application/portas";
 import { estaAberta } from "@/domain/rotulos";
 import type { Adocao, Animal, DadosDaRede, Solicitacao } from "@/domain/tipos";
-import { apagarSolicitacao } from "./atualizacao";
+import { apagarSolicitacao } from "./retencao";
 import type { Nucleo } from "./nucleo";
 import { MARCA_PESSOA, PESSOA_REMOVIDA } from "@/domain/pessoas";
 

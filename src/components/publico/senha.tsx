@@ -8,9 +8,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import type { z } from "zod";
 import { emailEsquema, novaSenhaEsquema } from "@/application/esquemas";
 import { Button } from "@/components/ui/button";
-import { Carregando } from "@/components/comum/exibicao";
 import { Campo, ENTRADA, focarPrimeiroErro } from "@/components/comum/formulario";
-import { useAcao, useModo } from "@/components/dados/provedor-dados";
+import { useAcao } from "@/components/dados/provedor-dados";
 
 type DadosEmail = z.output<typeof emailEsquema>;
 type DadosNovaSenha = z.output<typeof novaSenhaEsquema>;
@@ -21,16 +20,6 @@ function Moldura({ titulo, children }: { titulo: string; children: ReactNode }) 
       <h1>{titulo}</h1>
       {children}
     </div>
-  );
-}
-
-/** Na demonstração não existe senha de verdade: as telas só explicam isso. */
-function SemSenhaNaDemonstracao({ titulo }: { titulo: string }) {
-  return (
-    <Moldura titulo={titulo}>
-      <p className="text-tinta-2">Na demonstração a senha não é conferida. Entre com uma das contas de demonstração.</p>
-      <p><Link href="/entrar">Voltar para Entrar</Link></p>
-    </Moldura>
   );
 }
 
@@ -53,10 +42,7 @@ function FormularioRecuperar({ aoEnviar }: { aoEnviar: (email: string) => void }
 }
 
 export function RecuperarSenha() {
-  const modo = useModo();
   const [enviadoPara, setEnviadoPara] = useState<string | null>(null);
-  if (!modo) return <div className="limite py-12"><Carregando /></div>;
-  if (modo === "demonstracao") return <SemSenhaNaDemonstracao titulo="Esqueci a senha" />;
   return (
     <Moldura titulo="Esqueci a senha">
       {enviadoPara ? (
@@ -94,8 +80,5 @@ function FormularioNovaSenha() {
 }
 
 export function NovaSenha() {
-  const modo = useModo();
-  if (!modo) return <div className="limite py-12"><Carregando /></div>;
-  if (modo === "demonstracao") return <SemSenhaNaDemonstracao titulo="Nova senha" />;
   return <Moldura titulo="Nova senha"><FormularioNovaSenha /></Moldura>;
 }

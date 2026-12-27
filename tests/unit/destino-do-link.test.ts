@@ -30,8 +30,4 @@ describe("destinoDoLink", () => {
   test("should_show_expired_notice_when_token_is_missing", async () => {
     expect(await destinoDoLink(clienteQue(false).cliente, null, "email")).toBe(VENCIDO);
   });
-
-  test("should_show_expired_notice_when_mode_is_demo", async () => {
-    expect(await destinoDoLink(null, "hash", "email")).toBe(VENCIDO);
-  });
 });

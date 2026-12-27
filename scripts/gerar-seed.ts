@@ -1,7 +1,7 @@
-// Gera supabase/seed.sql a partir dos dados fictícios do modo demonstração, que continuam sendo a única fonte.
+// Gera supabase/seed.sql a partir dos dados fictícios do dublê de teste (tests/apoio/mock), que continuam sendo a única fonte.
 // Uso: npm run seed:gerar. O seed só roda no banco local e no de homologação (supabase db reset), nunca no db push.
 import { writeFileSync } from "node:fs";
-import { criarDadosIniciais } from "@/infrastructure/mock/dados-iniciais";
+import { criarDadosIniciais } from "../tests/apoio/mock/dados-iniciais";
 import type { DadosDaRede } from "@/domain/tipos";
 
 /** Senha das contas de demonstração no banco local e de homologação. Não protege nada real. */
@@ -9,7 +9,7 @@ export const SENHA_DEMONSTRACAO = "demonstracao-local";
 
 type Valor = string | number | boolean | null | undefined | string[] | object;
 
-// As datas ficam relativas ao momento do reset, como no modo demonstração, que as cria relativas ao dia.
+// As datas ficam relativas ao momento do reset, como no dublê de teste, que as cria relativas ao dia.
 const AGORA = Date.now();
 const data = (ms: number | null | undefined) => (ms == null ? "null" : `now() - interval '${AGORA - ms} milliseconds'`);
 const texto = (s: string) => `'${s.replaceAll("'", "''")}'`;

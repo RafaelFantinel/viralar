@@ -33,7 +33,7 @@ export function contratoSessao(f: Fabrica) {
     });
 
     test("should_throw_usage_error_type_when_rule_is_broken", async () => {
-      await expect((await f.abrir()).sessao.entrar("inexistente")).rejects.toBeInstanceOf(ErroDeUso);
+      await expect((await f.abrir("dora")).animais.mudarStatus("a21", "reservado")).rejects.toBeInstanceOf(ErroDeUso);
     });
   });
 }

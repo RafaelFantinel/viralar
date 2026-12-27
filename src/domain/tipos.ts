@@ -159,7 +159,7 @@ export interface HistoricoAdocoes {
   diasMedios: number;
 }
 
-/** Tudo o que a demonstração guarda. */
+/** A rede inteira num objeto só: formato do dublê de teste e dos dados do seed. */
 export interface DadosDaRede {
   organizacoes: Organizacao[];
   animais: Animal[];

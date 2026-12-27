@@ -14,7 +14,7 @@ export function contratoPrivacidade(f: Fabrica) {
   describe("dados públicos e da rede", () => {
     test("should_hide_org_contacts_when_public_reads_showcase", async () => {
       const r = await f.abrir();
-      expect(citaContato([await r.vitrine.organizacoes(), await r.sessao.contasDemo()])).toBe(false);
+      expect(citaContato([await r.vitrine.organizacoes(), await r.vitrine.vitrine()])).toBe(false);
     });
 
     test("should_hide_org_contacts_when_partner_reads_network", async () => {
@@ -30,6 +30,19 @@ export function contratoPrivacidade(f: Fabrica) {
       const r = await f.abrir("dora");
       const vistos = [...(await r.vitrine.vitrine()), ...(await r.rede.animaisDaRede()), (await r.animais.animalNoPainel("a06"))!.animal, (await r.vitrine.animalPublico("a06"))!];
       expect(vistos.every((a) => a.larId === null)).toBe(true);
+    });
+  });
+
+  describe("apagar do navegador", () => {
+    test("should_keep_organization_data_when_visitor_forgets_browser", async () => {
+      const r = await f.abrir();
+      const id = await r.vitrine.enviarInteresse("a21", interesse());
+      await r.vitrine.alternarFavorito("a21");
+      await r.vitrine.esquecerNavegador();
+      const favoritos = await r.vitrine.favoritos();
+      await f.entrarComo(r, "focinho");
+      const pedidoContinua = (await r.solicitacoes.minhasSolicitacoes()).some((s) => s.id === id);
+      expect({ favoritos, pedidoContinua }).toEqual({ favoritos: [], pedidoContinua: true });
     });
   });
 

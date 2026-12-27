@@ -7,7 +7,6 @@ import { estaAberta } from "@/domain/rotulos";
 import { VERSAO_PRIVACIDADE } from "@/domain/privacidade";
 import { normalizar } from "@/domain/texto";
 import { animalSemGestao, estaNaVitrine, organizacaoPublica, podeVer } from "@/domain/visibilidade";
-import { criarDadosIniciais } from "./dados-iniciais";
 import type { Nucleo } from "./nucleo";
 import { MARCA_PESSOA } from "@/domain/pessoas";
 
@@ -46,9 +45,9 @@ export function criarVitrine(nucleo: Nucleo): RepositorioVitrine {
         return !marcado;
       });
     },
-    // Na demonstração, tudo o que o visitante fez está neste navegador: volta aos dados iniciais.
+    // Como no servidor: só os favoritos são do navegador; os pedidos enviados ficam com as organizações.
     async esquecerNavegador() {
-      nucleo.substituir({ ...criarDadosIniciais(nucleo.agora()), sessao: null });
+      nucleo.alterar((r) => { r.favoritos = []; });
     },
   };
 }

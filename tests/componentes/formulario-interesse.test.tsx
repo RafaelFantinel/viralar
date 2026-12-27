@@ -6,7 +6,7 @@ import type { Repositorio } from "@/application/portas";
 import { ProvedorDados, type Avisador } from "@/components/dados/provedor-dados";
 import { PaginaInteresse } from "@/components/publico/formulario-interesse";
 import { CHAVE_PERFIL } from "@/components/publico/perfil-salvo";
-import { criarRepositorioMock } from "@/infrastructure/mock/repositorio-mock";
+import { criarRepositorioMock } from "../apoio/mock/repositorio-mock";
 import { AGORA, memoria } from "../integration/apoio";
 
 const EMAIL = "lia@exemplo.com";
@@ -40,6 +40,13 @@ describe("Formulário de interesse", () => {
     montar();
     await enviar(await preencherTudo());
     expect(await screen.findByRole("heading", { name: "Pronto, Lia. ONG Focinho Livre recebeu seu interesse." })).toBeTruthy();
+  });
+
+  test("should_not_mention_demo_when_interest_is_sent", async () => {
+    montar();
+    await enviar(await preencherTudo());
+    await screen.findByRole("heading", { name: /recebeu seu interesse/ });
+    expect([screen.queryByText(/demonstração/i), screen.getByText(/entra em contato pelo WhatsApp ou e-mail/)]).toEqual([null, expect.anything()]);
   });
 
   test("should_save_profile_for_this_tab_when_interest_is_sent", async () => {

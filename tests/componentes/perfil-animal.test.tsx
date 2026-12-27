@@ -3,12 +3,12 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, test, vi } from "vitest";
 import { ProvedorDados } from "@/components/dados/provedor-dados";
 import { PerfilAnimal } from "@/components/publico/perfil-animal";
-import { criarRepositorioMock } from "@/infrastructure/mock/repositorio-mock";
+import { criarRepositorioMock } from "../apoio/mock/repositorio-mock";
 import { AGORA, memoria } from "../integration/apoio";
 
 async function montar(id: string, orgLogada?: string) {
   const repositorio = criarRepositorioMock(memoria(), () => AGORA);
-  if (orgLogada) await repositorio.sessao.entrar(orgLogada);
+  if (orgLogada) await repositorio.entrarComo(orgLogada);
   render(<ProvedorDados criarRepositorio={() => repositorio} avisador={{ sucesso: vi.fn(), erro: vi.fn() }}><PerfilAnimal id={id} /></ProvedorDados>);
 }
 

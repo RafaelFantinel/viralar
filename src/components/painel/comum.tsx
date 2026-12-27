@@ -183,7 +183,7 @@ export function ListaMovimentos({ lista, animais, compacta = false }: { lista: M
   );
 }
 
-/** O ambiente da organização logada e o que ela pode ver da rede. Os volumes da demonstração cabem numa leitura só. */
+/** O ambiente da organização logada e o que ela pode ver da rede. Os volumes de hoje cabem numa leitura só. */
 export interface DadosPainel {
   animais: Animal[];
   solicitacoes: Solicitacao[];

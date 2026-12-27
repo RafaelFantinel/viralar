@@ -11,7 +11,7 @@ import { cadastroEsquema } from "@/application/esquemas";
 import { Button } from "@/components/ui/button";
 import { ICONE, IconeNivel } from "@/components/comum/exibicao";
 import { Campo, ENTRADA, focarPrimeiroErro, GRADE_CAMPOS, GrupoCampos, LARGO, OPCAO_CARTAO } from "@/components/comum/formulario";
-import { useAcao, useModo } from "@/components/dados/provedor-dados";
+import { useAcao } from "@/components/dados/provedor-dados";
 import { NIVEIS } from "@/domain/rotulos";
 import type { Nivel } from "@/domain/tipos";
 
@@ -25,7 +25,7 @@ const TIPOS = [
 
 const SECAO = "grid gap-4.5";
 
-/** Modo real: a conta só abre depois do link. A mesma tela aparece se o e-mail já tinha conta. */
+/** A conta só abre depois do link. A mesma tela aparece se o e-mail já tinha conta. */
 function LinkEnviado({ email }: { email: string }) {
   return (
     <div className="limite grid max-w-[36rem] justify-items-start gap-4 pt-12 pb-20" role="status">
@@ -40,7 +40,6 @@ function LinkEnviado({ email }: { email: string }) {
 export function Cadastro() {
   const agir = useAcao();
   const router = useRouter();
-  const real = useModo() === "real";
   const [enviadoPara, setEnviadoPara] = useState<string | null>(null);
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<EntradaOrganizacao, unknown, DadosOrganizacao>({
     resolver: zodResolver(cadastroEsquema),
@@ -124,7 +123,7 @@ export function Cadastro() {
           </GrupoCampos>
         </section>
         <Button type="submit" variant="primario" disabled={isSubmitting} className="min-h-13 w-auto! px-7">Criar ambiente</Button>
-        <p className="text-sm text-tinta-2">{!real && "Demonstração: os dados ficam só neste navegador. Não use dados reais. "}Já tem conta? <Link href="/entrar">Entrar</Link></p>
+        <p className="text-sm text-tinta-2">Já tem conta? <Link href="/entrar">Entrar</Link></p>
       </form>
     </div>
   );

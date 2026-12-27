@@ -5,9 +5,8 @@ import { renderToString } from "react-dom/server";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, test, vi } from "vitest";
 import { MENSAGEM_ERRO_INESPERADO } from "@/application/erros";
-import type { Repositorio } from "@/application/portas";
-import { criarRepositorioPadrao, ProvedorDados, useAcao, useConsulta, useModo, type Avisador } from "@/components/dados/provedor-dados";
-import { criarRepositorioMock } from "@/infrastructure/mock/repositorio-mock";
+import { ProvedorDados, useAcao, useConsulta, type Avisador } from "@/components/dados/provedor-dados";
+import { criarRepositorioMock } from "../apoio/mock/repositorio-mock";
 import { memoria } from "../integration/apoio";
 
 function StatusDaTonha() {
@@ -23,31 +22,21 @@ function StatusDaTonha() {
 }
 
 async function montar(orgId?: string) {
-  const repositorio: Repositorio = criarRepositorioMock(memoria());
-  if (orgId) await repositorio.sessao.entrar(orgId);
+  const repositorio = criarRepositorioMock(memoria());
+  if (orgId) await repositorio.entrarComo(orgId);
   const avisador = { sucesso: vi.fn(), erro: vi.fn() } satisfies Avisador;
   render(<ProvedorDados criarRepositorio={() => repositorio} avisador={avisador}><StatusDaTonha /></ProvedorDados>);
   return avisador;
 }
 
-function Modo() {
-  return <p>{useModo() ?? "sem repositório"}</p>;
+function TamanhoDaVitrine() {
+  const consulta = useConsulta((r) => r.vitrine.vitrine());
+  return <p>{consulta.carregando ? "carregando" : consulta.dados?.length}</p>;
 }
 
 describe("ProvedorDados", () => {
-  test("should_run_as_demo_when_supabase_variables_are_missing", () => {
-    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
-    expect(criarRepositorioPadrao().sessao.modo).toBe("demonstracao");
-    vi.unstubAllEnvs();
-  });
-
-  test("should_expose_mode_to_screens_when_repository_exists", async () => {
-    render(<ProvedorDados criarRepositorio={() => criarRepositorioMock(memoria())}><Modo /></ProvedorDados>);
-    expect(await screen.findByText("demonstracao")).toBeTruthy();
-  });
-
-  test("should_hydrate_without_mismatch_when_screen_depends_on_mode", async () => {
-    const arvore = <ProvedorDados criarRepositorio={() => criarRepositorioMock(memoria())}><Modo /></ProvedorDados>;
+  test("should_hydrate_without_mismatch_when_screen_reads_data", async () => {
+    const arvore = <ProvedorDados criarRepositorio={() => criarRepositorioMock(memoria())}><TamanhoDaVitrine /></ProvedorDados>;
     // No servidor não há window, então o repositório ainda não existe.
     vi.stubGlobal("window", undefined);
     const html = renderToString(arvore);
@@ -58,7 +47,7 @@ describe("ProvedorDados", () => {
     const erroDeHidratacao = vi.fn();
     await act(async () => { hydrateRoot(conteiner, arvore, { onRecoverableError: erroDeHidratacao }); });
     expect(erroDeHidratacao).not.toHaveBeenCalled();
-    expect(conteiner.textContent).toBe("demonstracao");
+    await waitFor(() => expect(conteiner.textContent).toBe("35"));
   });
 
   test("should_reread_query_when_action_changes_data", async () => {

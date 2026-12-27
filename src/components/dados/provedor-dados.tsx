@@ -1,11 +1,11 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { ErroDeUso, ErroSemSessao, mensagemParaPessoa } from "@/application/erros";
-import type { ModoDados, Repositorio } from "@/application/portas";
-import { criarRepositorioMock } from "@/infrastructure/mock/repositorio-mock";
-import { configuracaoDoAmbiente, criarClienteNavegador } from "@/infrastructure/supabase/cliente";
+import type { Repositorio } from "@/application/portas";
+import { criarClienteNavegador } from "@/infrastructure/supabase/cliente";
+import { exigirConfiguracao } from "@/infrastructure/supabase/configuracao";
 import { criarRepositorioSupabase } from "@/infrastructure/supabase/repositorio-supabase";
 
 export interface Avisador {
@@ -28,11 +28,10 @@ function registrarSeInesperado(erro: unknown) {
   if (!(erro instanceof ErroDeUso)) console.error("Erro inesperado", erro);
 }
 
-/** Com o Supabase configurado no build, modo real; sem ele, a demonstração no localStorage. */
+/** Sem o Supabase configurado no build, lança um erro que diz o que falta (o prebuild já barra o build de produção). */
 export function criarRepositorioPadrao(): Repositorio {
-  const configuracao = configuracaoDoAmbiente();
-  if (!configuracao) return criarRepositorioMock(localStorage);
-  return criarRepositorioSupabase({ cliente: criarClienteNavegador(configuracao), armazenamento: localStorage, enderecoDoSite: location.origin });
+  const cliente = criarClienteNavegador(exigirConfiguracao());
+  return criarRepositorioSupabase({ cliente, armazenamento: localStorage, enderecoDoSite: location.origin });
 }
 
 interface PropsProvedor {
@@ -55,18 +54,6 @@ function useDados(): ValorDados {
   const valor = useContext(ContextoDados);
   if (!valor) throw new Error("useDados precisa estar dentro de <ProvedorDados>.");
   return valor;
-}
-
-const semAssinatura = () => () => {};
-
-/**
- * Modo dos dados; null no servidor e durante a hidratação. No navegador o repositório já existe na primeira
- * renderização, e devolver o modo ali faria a tela divergir do HTML que veio do servidor.
- */
-export function useModo(): ModoDados | null {
-  const hidratado = useSyncExternalStore(semAssinatura, () => true, () => false);
-  const repositorio = useDados().repositorio;
-  return hidratado ? repositorio?.sessao.modo ?? null : null;
 }
 
 /** Avisos que não vêm de uma alteração de dados, como uma foto recusada. */

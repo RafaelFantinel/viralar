@@ -1,4 +1,4 @@
-import { ErroDeUso, ErroSemSessao } from "@/application/erros";
+import { ErroSemSessao } from "@/application/erros";
 import { ajustesEsquema, emailEsquema, organizacaoEsquema, senhaEsquema } from "@/application/esquemas";
 import { validar } from "@/application/esquemas/validar";
 import type { RepositorioSessao } from "@/application/portas";
@@ -6,8 +6,6 @@ import type { Organizacao } from "@/domain/tipos";
 import { organizacaoDaLinha } from "./conversao";
 import { exigirSessao, type Contexto } from "./contexto";
 import { chamar, resultado, traduzirErro } from "./erros";
-
-const SO_NA_DEMONSTRACAO = "Disponível só na demonstração.";
 
 const limparEmail = (email: string) => email.trim().toLowerCase();
 
@@ -29,10 +27,7 @@ export function criarSessaoSupabase(ctx: Contexto): RepositorioSessao {
   }
 
   return {
-    modo: "real",
-    contasDemo: async () => [],
     orgAtual,
-    async entrar() { throw new ErroDeUso(SO_NA_DEMONSTRACAO); },
     async entrarComEmail(email, senha) {
       falhou((await cliente.auth.signInWithPassword({ email: limparEmail(email), password: senha })).error);
     },
@@ -70,6 +65,5 @@ export function criarSessaoSupabase(ctx: Contexto): RepositorioSessao {
       await exigirSessao(ctx);
       await chamar(cliente, "salvar_organizacao", { campos: { ...campos, nivel_padrao: nivelPadrao } });
     },
-    async recomecar() { throw new ErroDeUso(SO_NA_DEMONSTRACAO); },
   };
 }
