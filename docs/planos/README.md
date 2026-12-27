@@ -15,7 +15,7 @@ Cada plano vira uma change no OpenSpec quando começar (`AGENTS.md`, "Issue trac
 | 5 | [Páginas de erro e de não encontrado](05-paginas-de-erro.md) (feito em 2026-12-27) | — | P |
 | 6 | [Prontidão para dados reais](06-prontidao-dados-reais.md) (código feito em 2026-12-27; pendências do usuário em `.lgpd/gaps.md`) | 2, 4 | M (parte fora do código) |
 | 7 | [Implantação](07-implantacao.md) | 1 a 6 | M (depende do usuário) |
-| 8 | [Avisos por e-mail](08-avisos-por-email.md) (código feito em 2026-12-27; falta ativar com a conta do Resend e o domínio) | 7 | M |
+| 8 | [Avisos por e-mail](08-avisos-por-email.md) (código feito em 2026-12-27; ativo em homologação com o remetente de teste do Resend; falta o domínio) | 7 | M |
 | — | [Performance](../performance-nextjs.md), seção "Com o Supabase" | 2, 7 | já planejado |
 
 ```

@@ -1,9 +1,10 @@
 // Regras do aviso por e-mail, sem Deno, banco nem rede.
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { MARCA } from "@/domain/marca";
 import { MARCA as MARCA_DA_FUNCAO, montarMensagem, tratarAvisos, type AvisoPendente, type Envio, type Mensagem } from "../../supabase/functions/_shared/enviar-avisos";
 import { enviarPeloResend } from "../../supabase/functions/_shared/resend";
-import { segredoConfere } from "../../supabase/functions/_shared/segredo";
+import { segredoConfere, SEGREDOS_DE_TESTE, segredoDoAmbiente } from "../../supabase/functions/_shared/segredo";
 
 const aviso = (org: string, extra: Partial<AvisoPendente> = {}): AvisoPendente => ({ org_id: org, email: `${org}@ong.org.br`, interesses: 1, rede: 0, ids: [`${org}-1`], ...extra });
 
@@ -82,5 +83,20 @@ describe("Resend", () => {
 describe("token do agendamento", () => {
   test.each([["segredo", "segredo", true], ["segredo", "segredO", false], ["segredo", "", false], [undefined, "x", false], ["", "", false]])("should_compare_%s_with_%s", (esperado, recebido, confere) => {
     expect(segredoConfere(esperado, recebido)).toBe(confere);
+  });
+});
+
+describe("segredo de teste", () => {
+  test.each(SEGREDOS_DE_TESTE)("should_refuse_%s_when_project_is_hosted", (valor) => {
+    expect(() => segredoDoAmbiente(valor, "https://projeto.supabase.co")).toThrow(/Segredo de teste/);
+  });
+
+  test("should_accept_test_value_when_supabase_is_local", () => {
+    expect(segredoDoAmbiente(SEGREDOS_DE_TESTE[0], "http://supabase_kong_viralar:8000")).toBe(SEGREDOS_DE_TESTE[0]);
+  });
+
+  test("should_know_every_secret_when_config_has_test_values", () => {
+    const [, bloco] = readFileSync("supabase/config.jsonc", "utf8").match(/^ {4}"secrets": \{([\s\S]*?)\}/m)!;
+    expect([...bloco.matchAll(/^\s*"[A-Z_]+": "([^"]+)"/gm)].map((m) => m[1])).toEqual(SEGREDOS_DE_TESTE);
   });
 });
