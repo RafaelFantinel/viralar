@@ -79,6 +79,7 @@ Só `provedor-dados.tsx` importa de `@/infrastructure`. Telas nunca acessam um a
 
 Armadilhas do Next neste projeto:
 
+- Endereço errado do painel cai em `src/app/painel/[...resto]/page.tsx`, que leva ao `not-found.tsx` da casca. Falha de tela usa `FalhaInesperada` (`src/components/comum/falha-inesperada.tsx`); `error.tsx` recebe `error: unknown` e `retry`.
 - `useParams`, `usePathname` e `useSearchParams` ficam dentro de `<Suspense>` com fallback (`src/app/(publico)/animais/[id]/page.tsx`).
 - Páginas visitadas continuam montadas e ocultas: gere ids com `useId` e feche diálogos com `useAberto` (`src/components/comum/dialogo.tsx`).
 - `localStorage` só existe no navegador; nenhuma página lê os dados no servidor.

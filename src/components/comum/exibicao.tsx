@@ -111,13 +111,21 @@ export function EtiquetaNota({ nota }: { nota: number }) {
   );
 }
 
-interface PropsVazio { icone: LucideIcon; titulo: string; texto: string; acao?: ReactNode }
+interface PropsVazio {
+  icone: LucideIcon;
+  titulo: string;
+  texto: string;
+  acao?: ReactNode;
+  /** O aviso é a página inteira: o título vira o h1 dela. */
+  principal?: boolean;
+}
 
-export function Vazio({ icone: Icone, titulo, texto, acao }: PropsVazio) {
+export function Vazio({ icone: Icone, titulo, texto, acao, principal = false }: PropsVazio) {
+  const Titulo = principal ? "h1" : "h3";
   return (
     <div className="rounded-raio-g border border-dashed border-[#b4bdcd] bg-papel px-6 py-12 text-center">
       <Icone className="inline size-8 align-baseline text-tinta-3" aria-hidden />
-      <h3 className="mt-3">{titulo}</h3>
+      <Titulo className="mt-3">{titulo}</Titulo>
       <p className="mx-auto mt-1.5 max-w-[46ch] text-tinta-2">{texto}</p>
       {acao && <div className="mt-5">{acao}</div>}
     </div>

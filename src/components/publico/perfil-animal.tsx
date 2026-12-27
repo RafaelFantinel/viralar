@@ -23,6 +23,7 @@ export function NaoEstaNaVitrine() {
   return (
     <div className="limite pt-6 pb-20">
       <Vazio
+        principal
         icone={PawPrint}
         titulo="Este animal não está mais na vitrine"
         texto="Ele pode ter sido adotado, reservado ou estar em tratamento. Outros ainda esperam por uma casa."

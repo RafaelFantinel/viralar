@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { createContext, useContext, useEffect, useId, useRef, type ReactNode } from "react";
-import { ArrowLeft, HandHeart, House, Pencil, Plus, Repeat, Search, Share2, type LucideIcon } from "lucide-react";
+import { ArrowLeft, HandHeart, House, Pencil, Plus, Repeat, Search, SearchX, Share2, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 import { Carregando, EtiquetaStatus, Foto, ICONE, Quadro, Vazio } from "@/components/comum/exibicao";
@@ -107,9 +107,23 @@ export function Miniatura({ animal, linha2 = resumoAnimal(animal), destino = `/p
 export function NaoEncontrado() {
   return (
     <Vazio
+      principal
       icone={Search}
       titulo="Não encontramos este registro"
       texto="Ele pode ter sido excluído ou pertencer a outra organização."
+      acao={<Link className={buttonVariants()} href="/painel">Voltar ao início</Link>}
+    />
+  );
+}
+
+/** Endereço do painel que não leva a nenhuma tela. */
+export function PaginaDoPainelNaoEncontrada() {
+  return (
+    <Vazio
+      principal
+      icone={SearchX}
+      titulo="Página não encontrada"
+      texto="O endereço pode ter mudado ou ter sido digitado errado."
       acao={<Link className={buttonVariants()} href="/painel">Voltar ao início</Link>}
     />
   );
