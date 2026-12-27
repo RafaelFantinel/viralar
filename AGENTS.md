@@ -118,6 +118,16 @@ Além do que está no `AGENTS.md`, **pergunte antes de**:
 4. Tarefa do OpenSpec concluída? Marque em `tasks.md` só depois de verificar.
 5. Resuma o que mudou, o que foi testado e o que ficou pendente.
 
+## Agent skills
+
+### Issue tracker
+
+O trabalho fica no OpenSpec: cada change em `openspec/changes/<nome>/` é a spec, e o `tasks.md` dela é a lista de tarefas. Não há GitHub Issues. Veja `docs/agents/issue-tracker.md`.
+
+### Domain docs
+
+Contexto único: `GLOSSARY.md` e `docs/adr/` na raiz, criados só quando forem necessários. Veja `docs/agents/domain.md`.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
