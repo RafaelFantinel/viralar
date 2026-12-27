@@ -1,0 +1,2 @@
+{"name":"rls_enabled_no_policy","title":"RLS Enabled No Policy","level":"INFO","count":1,"findings":[{"detail":"Table \\`public.historico_adocoes\\` has RLS enabled, but no policies exist"
+{"name":"anon_security_definer_function_executable","title":"Public Can Execute SECURITY DEFINER Function","level":"WARN","count":4,"findings":[{"detail":"Function `public.enviar_interesse(p_animal_id text, campos jsonb, p_versao_privacidade text, p_nota integer)` can be executed by the `anon` role as a `SECURITY DEFINER` function

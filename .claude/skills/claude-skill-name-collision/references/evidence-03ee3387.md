@@ -1,0 +1,1 @@
+User: "apos o setup, antes mattpock considerava skill de mesmo nome da skill do calude code-review, e alteramos para outra, qual e? ou esta nessa mesma?" Grep output: ".claude/skills/tdd/SKILL.md:39:- **Refactoring is not part of the loop.** It belongs to the review stage (see the `code-review-padroes-spec` skill)" and "2:name: code-review-padroes-spec"
