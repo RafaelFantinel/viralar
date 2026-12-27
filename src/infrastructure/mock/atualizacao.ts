@@ -1,7 +1,7 @@
 // Traz estados salvos por versões anteriores para o formato atual e apaga o que passou do prazo de guarda.
 import { guardaVencida } from "@/domain/privacidade";
 import type { DadosDaRede, Movimentacao, Notificacao, Solicitacao } from "@/domain/tipos";
-import { MARCA_PESSOA } from "./pessoas";
+import { MARCA_PESSOA } from "@/domain/pessoas";
 
 export const PREFIXO_INTERESSADO = "/painel/interessados/";
 const TIPOS_COM_PESSOA = ["adocao", "devolucao", "lar"];

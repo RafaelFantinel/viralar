@@ -8,7 +8,7 @@ import type { Animal, DadosDaRede } from "@/domain/tipos";
 import { animalSemGestao, organizacaoPublica, podeVer } from "@/domain/visibilidade";
 import { PREFIXO_INTERESSADO } from "./atualizacao";
 import type { Nucleo } from "./nucleo";
-import { MARCA_PESSOA, preencherNomes } from "./pessoas";
+import { MARCA_PESSOA, preencherNomes } from "@/domain/pessoas";
 
 const LINK_ANIMAL = (id: string) => `/painel/animais/${id}`;
 

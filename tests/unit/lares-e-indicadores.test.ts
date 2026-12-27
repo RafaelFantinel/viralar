@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { contarFunil, indicadoresDaRede } from "@/domain/indicadores";
+import { contarFunil, indicadoresDaRede, montarIndicadores } from "@/domain/indicadores";
 import { motivoParaNaoReceber, ocupacaoDoLar } from "@/domain/lares";
 import type { Organizacao } from "@/domain/tipos";
 import { criarDadosIniciais } from "@/infrastructure/mock/dados-iniciais";
@@ -49,6 +49,12 @@ describe("indicadores", () => {
   test("should_weight_average_days_by_adoptions_when_orgs_have_history", () => {
     // (58*21 + 71*9 + 46*14) / 44 = 2501 / 44 = 56,8
     expect(indicadoresDaRede(novosDados(), AGORA).diasAteAdocao).toBe(57);
+  });
+
+  test("should_show_zero_days_when_network_has_no_adoption_history", () => {
+    const vazios = { organizacoes: [], naVitrine: 0, esperandoMuito: 0, funil: contarFunil([]) };
+    const { diasAteAdocao, adocoesNoPeriodo, meses } = montarIndicadores(vazios, AGORA);
+    expect({ diasAteAdocao, adocoesNoPeriodo, meses: meses.length }).toEqual({ diasAteAdocao: 0, adocoesNoPeriodo: 0, meses: 6 });
   });
 
   test("should_count_each_stage_with_later_ones_when_building_funnel", () => {

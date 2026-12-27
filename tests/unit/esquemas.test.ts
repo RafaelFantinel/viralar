@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import type { z } from "zod";
 import {
   ajudaEsquema, ajustesEsquema, animalNovoEsquema, anotacoesEsquema, encerramentoEsquema, entrarEsquema, formularioAdocaoEsquema,
-  interesseEsquema, larEsquema, organizacaoEsquema,
+  interesseEsquema, larEsquema, novaSenhaEsquema, cadastroEsquema, organizacaoEsquema,
 } from "@/application/esquemas";
 import { validar } from "@/application/esquemas/validar";
 import { ErroDeUso } from "@/application/erros";
@@ -56,6 +56,19 @@ describe("organização e acesso", () => {
 
   test("should_ask_for_complete_email_when_login_email_is_invalid", () => {
     expect(primeiraMensagem(entrarEsquema, { email: "dora", senha: "x" })).toBe("Use um e-mail completo, como nome@email.com.");
+  });
+
+  test("should_accept_signup_when_password_is_long_enough_and_confirmed", () => {
+    expect(cadastroEsquema.safeParse({ ...org, senha: "segredo-forte", confirmacao: "segredo-forte" }).success).toBe(true);
+  });
+
+  test("should_ask_for_8_characters_when_signup_password_is_short", () => {
+    expect(primeiraMensagem(cadastroEsquema, { ...org, senha: "abc123", confirmacao: "abc123" })).toBe("Use pelo menos 8 caracteres.");
+  });
+
+  test("should_point_to_confirmation_when_passwords_differ", () => {
+    const resultado = novaSenhaEsquema.safeParse({ senha: "segredo-forte", confirmacao: "segredo-fraco" });
+    expect(resultado.error?.issues[0]).toMatchObject({ message: "As senhas não conferem.", path: ["confirmacao"] });
   });
 
   test("should_accept_settings_when_fields_are_valid", () => {

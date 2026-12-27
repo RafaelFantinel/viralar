@@ -47,15 +47,27 @@ export interface RegistroAdocao { data: number; observacoes: string }
 /** Como a organização logada enxerga um animal: o dela inteiro, ou só o perfil de um parceiro. */
 export type AnimalNoPainel = { tipo: "proprio"; animal: Animal } | { tipo: "parceiro"; animal: Animal; org: OrganizacaoPublica };
 
+/** demonstracao: dados fictícios no navegador. real: contas e dados no servidor. */
+export type ModoDados = "demonstracao" | "real";
+
 export interface RepositorioSessao {
-  /** Organizações listadas como contas de demonstração. */
+  readonly modo: ModoDados;
+  /** Organizações listadas como contas de demonstração; vazio no modo real. */
   contasDemo(): Promise<OrganizacaoPublica[]>;
   orgAtual(): Promise<Organizacao | null>;
+  /** Entra sem senha numa conta de demonstração; recusado no modo real. */
   entrar(orgId: string): Promise<void>;
-  entrarComEmail(email: string): Promise<void>;
+  entrarComEmail(email: string, senha: string): Promise<void>;
   sair(): Promise<void>;
-  cadastrarOrganizacao(campos: CamposOrganizacao): Promise<void>;
+  /** confirmarEmail: a conta só abre depois do link enviado por e-mail. */
+  cadastrarOrganizacao(campos: CamposOrganizacao & { senha: string }): Promise<{ confirmarEmail: boolean }>;
+  reenviarConfirmacao(email: string): Promise<void>;
+  /** Envia o link para criar uma senha nova; a resposta é a mesma exista ou não a conta. */
+  recuperarSenha(email: string): Promise<void>;
+  /** Grava a senha nova de quem abriu o link de recuperação. */
+  redefinirSenha(senha: string): Promise<void>;
   salvarOrganizacao(campos: AjustesOrganizacao): Promise<void>;
+  /** Volta aos dados iniciais da demonstração; recusado no modo real. */
   recomecar(): Promise<void>;
 }
 
@@ -67,6 +79,8 @@ export interface RepositorioVitrine {
   enviarInteresse(animalId: string, campos: CamposInteresse): Promise<string>;
   favoritos(): Promise<string[]>;
   alternarFavorito(animalId: string): Promise<boolean>;
+  /** Apaga o que o visitante deixou neste navegador. Na demonstração, volta aos dados iniciais. */
+  esquecerNavegador(): Promise<void>;
 }
 
 /** Gestão de animais, lares e histórico da organização logada. */

@@ -3,10 +3,11 @@ skillsScope: project
 
 context: |
   Escreva todos os artefatos em português do Brasil.
-  Fase atual: app Next.js com dados mockados no navegador, atrás de contratos
-  assíncronos em src/application/. Não proponha Supabase, autenticação real ou
-  outro backend até que uma change trate explicitamente dessa ligação.
-  O protótipo HTML aprovado fica em prototipo/ como referência visual.
+  Fase atual: app Next.js com contratos assíncronos em src/application/ e dois
+  adaptadores: Supabase (Auth, Postgres com RLS, escrita por funções do banco)
+  no modo real e mock no localStorage no modo demonstração, escolhido pelas
+  variáveis de build. Regra nova vale nos dois e entra primeiro como teste de
+  contrato. Outro backend ou outra integração só com uma change própria.
   Todos os dados são fictícios. Não invente depoimentos, métricas nem resultados.
   Regras de negócio que valem em toda change:
   - Cada organização tem ambiente isolado; nenhuma vê dados de outra.

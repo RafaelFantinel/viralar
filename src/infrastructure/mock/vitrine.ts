@@ -7,8 +7,9 @@ import { estaAberta } from "@/domain/rotulos";
 import { VERSAO_PRIVACIDADE } from "@/domain/privacidade";
 import { normalizar } from "@/domain/texto";
 import { animalSemGestao, estaNaVitrine, organizacaoPublica, podeVer } from "@/domain/visibilidade";
+import { criarDadosIniciais } from "./dados-iniciais";
 import type { Nucleo } from "./nucleo";
-import { MARCA_PESSOA } from "./pessoas";
+import { MARCA_PESSOA } from "@/domain/pessoas";
 
 export function criarVitrine(nucleo: Nucleo): RepositorioVitrine {
   return {
@@ -44,6 +45,10 @@ export function criarVitrine(nucleo: Nucleo): RepositorioVitrine {
         r.favoritos = marcado ? r.favoritos.filter((f) => f !== animalId) : [...r.favoritos, animalId];
         return !marcado;
       });
+    },
+    // Na demonstração, tudo o que o visitante fez está neste navegador: volta aos dados iniciais.
+    async esquecerNavegador() {
+      nucleo.substituir({ ...criarDadosIniciais(nucleo.agora()), sessao: null });
     },
   };
 }

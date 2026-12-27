@@ -2,20 +2,21 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { z } from "zod";
-import { Building2, User } from "lucide-react";
-import { organizacaoEsquema } from "@/application/esquemas";
+import { Building2, MailCheck, User } from "lucide-react";
+import { cadastroEsquema } from "@/application/esquemas";
 import { Button } from "@/components/ui/button";
 import { ICONE, IconeNivel } from "@/components/comum/exibicao";
 import { Campo, ENTRADA, focarPrimeiroErro, GRADE_CAMPOS, GrupoCampos, LARGO, OPCAO_CARTAO } from "@/components/comum/formulario";
-import { useAcao } from "@/components/dados/provedor-dados";
+import { useAcao, useModo } from "@/components/dados/provedor-dados";
 import { NIVEIS } from "@/domain/rotulos";
 import type { Nivel } from "@/domain/tipos";
 
-type EntradaOrganizacao = z.input<typeof organizacaoEsquema>;
-type DadosOrganizacao = z.output<typeof organizacaoEsquema>;
+type EntradaOrganizacao = z.input<typeof cadastroEsquema>;
+type DadosOrganizacao = z.output<typeof cadastroEsquema>;
 
 const TIPOS = [
   ["ong", "ONG ou abrigo", "Tem equipe ou sede", Building2],
@@ -24,15 +25,36 @@ const TIPOS = [
 
 const SECAO = "grid gap-4.5";
 
+/** Modo real: a conta só abre depois do link. A mesma tela aparece se o e-mail já tinha conta. */
+function LinkEnviado({ email }: { email: string }) {
+  return (
+    <div className="limite grid max-w-[36rem] justify-items-start gap-4 pt-12 pb-20" role="status">
+      <MailCheck className="size-9 text-tinta-2" aria-hidden />
+      <h1 className="text-[2rem] tracking-[-0.02em]">Confirme o seu e-mail</h1>
+      <p className="text-tinta-2">Se <strong className="text-tinta">{email}</strong> puder receber um cadastro, enviamos um link para lá. Abra o link para ativar o ambiente.</p>
+      <p className="text-sm text-tinta-2">Não chegou? Confira a caixa de spam. Na tela <Link href="/entrar">Entrar</Link>, dá para pedir outro link.</p>
+    </div>
+  );
+}
+
 export function Cadastro() {
   const agir = useAcao();
   const router = useRouter();
+  const real = useModo() === "real";
+  const [enviadoPara, setEnviadoPara] = useState<string | null>(null);
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<EntradaOrganizacao, unknown, DadosOrganizacao>({
-    resolver: zodResolver(organizacaoEsquema),
-    defaultValues: { tipo: "ong", nome: "", responsavel: "", cidade: "", uf: "", telefone: "", email: "", nivelPadrao: "vitrine" },
+    resolver: zodResolver(cadastroEsquema),
+    defaultValues: { tipo: "ong", nome: "", responsavel: "", cidade: "", uf: "", telefone: "", email: "", senha: "", confirmacao: "", nivelPadrao: "vitrine" },
     shouldFocusError: false,
   });
-  const aoValidar = async (campos: DadosOrganizacao) => { if ((await agir((r) => r.sessao.cadastrarOrganizacao(campos))).ok) router.push("/painel"); };
+  const aoValidar = async (campos: DadosOrganizacao) => {
+    const feito = await agir((r) => r.sessao.cadastrarOrganizacao(campos));
+    if (!feito.ok) return;
+    if (feito.resultado.confirmarEmail) setEnviadoPara(campos.email);
+    else router.push("/painel");
+  };
+
+  if (enviadoPara) return <LinkEnviado email={enviadoPara} />;
 
   return (
     <div className="limite max-w-[46rem] pt-6 pb-20">
@@ -78,6 +100,12 @@ export function Cadastro() {
             <Campo rotulo="E-mail de acesso" erro={errors.email}>
               {(c) => <input {...c} type="email" className={ENTRADA} autoComplete="email" maxLength={160} {...register("email")} />}
             </Campo>
+            <Campo rotulo="Senha" erro={errors.senha} dica="Pelo menos 8 caracteres.">
+              {(c) => <input {...c} type="password" className={ENTRADA} autoComplete="new-password" maxLength={72} {...register("senha")} />}
+            </Campo>
+            <Campo rotulo="Repita a senha" erro={errors.confirmacao}>
+              {(c) => <input {...c} type="password" className={ENTRADA} autoComplete="new-password" maxLength={72} {...register("confirmacao")} />}
+            </Campo>
           </div>
         </section>
         <section className={SECAO}>
@@ -96,7 +124,7 @@ export function Cadastro() {
           </GrupoCampos>
         </section>
         <Button type="submit" variant="primario" disabled={isSubmitting} className="min-h-13 w-auto! px-7">Criar ambiente</Button>
-        <p className="text-sm text-tinta-2">Demonstração: os dados ficam só neste navegador. Não use dados reais. Já tem conta? <Link href="/entrar">Entrar</Link></p>
+        <p className="text-sm text-tinta-2">{!real && "Demonstração: os dados ficam só neste navegador. Não use dados reais. "}Já tem conta? <Link href="/entrar">Entrar</Link></p>
       </form>
     </div>
   );

@@ -6,7 +6,7 @@ import { contarFunil, indicadoresDaRede } from "@/domain/indicadores";
 import type { Notificacao } from "@/domain/tipos";
 import { animalSemGestao, podeVer } from "@/domain/visibilidade";
 import type { Nucleo } from "./nucleo";
-import { preencherNomes } from "./pessoas";
+import { preencherNomes } from "@/domain/pessoas";
 
 export function criarRede(nucleo: Nucleo): RepositorioRede {
   return {

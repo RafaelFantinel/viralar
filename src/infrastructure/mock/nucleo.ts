@@ -1,6 +1,6 @@
 // Estado da demonstração: persiste no armazenamento do navegador e aplica o isolamento entre organizações.
 // Na versão real, este papel é do backend (autenticação e regras de acesso por linha).
-import { ErroDeUso } from "@/application/erros";
+import { ErroDeUso, ErroSemSessao } from "@/application/erros";
 import type { Armazenamento } from "@/application/portas";
 import type { Animal, DadosDaRede, TipoMovimentacao, TipoNotificacao } from "@/domain/tipos";
 import { atualizarDados } from "./atualizacao";
@@ -63,7 +63,7 @@ export function criarNucleo(armazenamento: Armazenamento, relogio: () => number 
   }
 
   function orgLogada() {
-    if (!dados.sessao) throw new ErroDeUso("Entre na sua conta para continuar.");
+    if (!dados.sessao) throw new ErroSemSessao();
     return dados.sessao;
   }
 

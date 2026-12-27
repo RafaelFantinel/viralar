@@ -6,7 +6,7 @@ import { estaAberta } from "@/domain/rotulos";
 import type { Adocao, Animal, DadosDaRede, Solicitacao } from "@/domain/tipos";
 import { apagarSolicitacao } from "./atualizacao";
 import type { Nucleo } from "./nucleo";
-import { MARCA_PESSOA, PESSOA_REMOVIDA } from "./pessoas";
+import { MARCA_PESSOA, PESSOA_REMOVIDA } from "@/domain/pessoas";
 
 const MOTIVO_OUTRA_ADOCAO = "Animal adotado por outra pessoa";
 

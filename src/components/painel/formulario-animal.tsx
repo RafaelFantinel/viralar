@@ -206,7 +206,7 @@ function EditarPeloId({ id }: { id: string }) {
   if (consulta.carregando) return <Carregando />;
   if (consulta.erro !== undefined) return <p role="alert" className="text-vermelho">{consulta.erro}</p>;
   if (!animal) return <NaoEncontrado />;
-  return <FormularioAnimal key={`${animal.id}-${geracao}`} animal={animal} />;
+  return <ComOrg>{() => <FormularioAnimal key={`${animal.id}-${geracao}`} animal={animal} />}</ComOrg>;
 }
 
 function EditarPelaRota() {

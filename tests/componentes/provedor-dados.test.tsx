@@ -1,10 +1,12 @@
 // @vitest-environment happy-dom
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, test, vi } from "vitest";
 import { MENSAGEM_ERRO_INESPERADO } from "@/application/erros";
 import type { Repositorio } from "@/application/portas";
-import { ProvedorDados, useAcao, useConsulta, type Avisador } from "@/components/dados/provedor-dados";
+import { criarRepositorioPadrao, ProvedorDados, useAcao, useConsulta, useModo, type Avisador } from "@/components/dados/provedor-dados";
 import { criarRepositorioMock } from "@/infrastructure/mock/repositorio-mock";
 import { memoria } from "../integration/apoio";
 
@@ -28,7 +30,37 @@ async function montar(orgId?: string) {
   return avisador;
 }
 
+function Modo() {
+  return <p>{useModo() ?? "sem repositório"}</p>;
+}
+
 describe("ProvedorDados", () => {
+  test("should_run_as_demo_when_supabase_variables_are_missing", () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
+    expect(criarRepositorioPadrao().sessao.modo).toBe("demonstracao");
+    vi.unstubAllEnvs();
+  });
+
+  test("should_expose_mode_to_screens_when_repository_exists", async () => {
+    render(<ProvedorDados criarRepositorio={() => criarRepositorioMock(memoria())}><Modo /></ProvedorDados>);
+    expect(await screen.findByText("demonstracao")).toBeTruthy();
+  });
+
+  test("should_hydrate_without_mismatch_when_screen_depends_on_mode", async () => {
+    const arvore = <ProvedorDados criarRepositorio={() => criarRepositorioMock(memoria())}><Modo /></ProvedorDados>;
+    // No servidor não há window, então o repositório ainda não existe.
+    vi.stubGlobal("window", undefined);
+    const html = renderToString(arvore);
+    vi.unstubAllGlobals();
+    const conteiner = document.createElement("div");
+    conteiner.innerHTML = html;
+    document.body.append(conteiner);
+    const erroDeHidratacao = vi.fn();
+    await act(async () => { hydrateRoot(conteiner, arvore, { onRecoverableError: erroDeHidratacao }); });
+    expect(erroDeHidratacao).not.toHaveBeenCalled();
+    expect(conteiner.textContent).toBe("demonstracao");
+  });
+
   test("should_reread_query_when_action_changes_data", async () => {
     const avisador = await montar("focinho");
     await userEvent.click(await screen.findByText("Reservar"));

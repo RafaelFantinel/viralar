@@ -6,7 +6,7 @@ import type {
   Animal, Convivio, DadosDaRede, Energia, Especie, Etapa, Experiencia, HistoricoAdocoes, Lar, Moradia, Movimentacao, Nivel,
   Notificacao, Organizacao, Perfil, Porte, Sexo, Solicitacao, Status, TipoOrganizacao,
 } from "@/domain/tipos";
-import { MARCA_PESSOA } from "./pessoas";
+import { MARCA_PESSOA } from "@/domain/pessoas";
 
 type OrganizacaoInicial = Omit<Organizacao, "nivelPadrao" | "canais" | "tipo"> & { tipo: TipoOrganizacao };
 

@@ -6,13 +6,13 @@ ViraLar (nome provisório) é uma rede colaborativa de adoção de animais. Inte
 - **Adotantes** procuram animais na vitrine pública e enviam interesse, sem login.
 - Fluxo principal: cadastro → vitrine → interesse → análise → adoção registrada → animal sai da vitrine.
 
-**Fase atual:** app Next.js com dados fictícios no navegador. Não há backend, banco nem login real.
-Contexto de produto em `PRODUCT.md`. Trabalho em andamento em `openspec/changes/migrar-telas-para-nextjs/` (`tasks.md` tem o progresso).
+**Fase atual:** app Next.js com duas fontes de dados atrás dos mesmos contratos. Com `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` no build, o modo real usa Supabase Auth e Postgres com RLS. Sem elas, o modo demonstração usa dados fictícios no `localStorage`. Ainda não há projeto hospedado.
+Contexto de produto em `PRODUCT.md`. Trabalho em andamento em `openspec/changes/` (o `tasks.md` de cada change tem o progresso) e a sequência planejada em `docs/planos/`.
 O `README.md` ainda descreve o protótipo HTML antigo: não siga os comandos nem a estrutura dele.
 
 ## 2. Tecnologias
 
-- Node >= 20.9, npm (`package-lock.json`), TypeScript 5 em modo `strict`, alias `@/*` → `src/*`
+- Node >= 22 (`.nvmrc`; o `@supabase/supabase-js` exige), npm (`package-lock.json`), TypeScript 5 em modo `strict`, alias `@/*` → `src/*`
 - Next.js 16.5.3 (App Router, Turbopack, `cacheComponents` e `partialPrefetching` ligados), React 19.3.1
 - Tailwind CSS 4.3.3 (sem `tailwind.config`; tokens no `globals.css`), shadcn/ui sobre `radix-ui`, `lucide-react`, `sonner`
 - Zod 4 e React Hook Form 7
@@ -26,8 +26,12 @@ npm run dev                                       # desenvolvimento
 npm run build                                     # build de produção (também checa tipos)
 npm start                                         # serve o build
 npm run lint
-npm test                                          # todos os testes, uma vez
+npm test                                          # mock e unidades, sem Docker
 npm run test:watch
+npx supabase start                                # banco local (Docker); Studio e e-mails capturados (Mailpit)
+npx supabase db reset                             # recria o banco local com migrações e seed.sql
+npm run test:supabase                             # contrato e RLS contra o banco local, um arquivo por vez
+npm run seed:gerar                                # regenera supabase/seed.sql a partir de dados-iniciais.ts
 npx vitest run tests/unit/compatibilidade.test.ts # um arquivo
 npx tsc --noEmit                                  # só tipos; exige .next gerado (LayoutProps vem do Next)
 ```
@@ -37,20 +41,24 @@ npx tsc --noEmit                                  # só tipos; exige .next gerad
 ```
 src/domain/               tipos e regras puras; só importa de si mesmo
 src/application/          portas.ts (contratos), erros.ts, esquemas/ (Zod)
-src/infrastructure/mock/  implementa as portas com localStorage; dados-iniciais.ts tem os dados fictícios
+src/infrastructure/mock/  implementa as portas com localStorage (modo demonstração); dados-iniciais.ts tem os dados fictícios
+src/infrastructure/supabase/ implementa as mesmas portas sobre o Supabase (modo real); erros.ts traduz erros do banco
+src/proxy.ts              renova a sessão e manda para Entrar quem abre o painel sem sessão
+src/app/auth/confirmar/   troca o link do e-mail (confirmação e nova senha) por sessão
 src/components/dados/     ProvedorDados, useConsulta, useAcao: única ligação entre telas e dados
 src/components/comum/     campos, diálogo e exibição compartilhados
 src/components/ui/        shadcn/ui ajustado (button, dialog, sonner)
 src/components/publico/   telas da área pública
 src/components/painel/    telas do painel
 src/app/                  rotas finas: (publico)/ e painel/
-tests/                    unit/, integration/ (mock em memória), componentes/
-prototipo/                HTML aprovado, só referência visual; fora do lint
+supabase/                 config.jsonc, migrations/ (tabelas, RLS, funções), seed.sql (gerado), templates/ de e-mail
+scripts/                  gerar-seed.ts
+tests/                    unit/, componentes/, integration/ (contrato/ roda no mock e no Supabase; supabase/ só no banco local)
 openspec/                 propostas, specs e tarefas
 ```
 
-Caminho de um dado: tela → `useConsulta`/`useAcao` → contrato em `portas.ts` → adaptador mock → `nucleo.ts` → `localStorage`.
-Só `provedor-dados.tsx` importa de `@/infrastructure`. Telas nunca acessam o mock direto.
+Caminho de um dado: tela → `useConsulta`/`useAcao` → contrato em `portas.ts` → adaptador (mock → `nucleo.ts` → `localStorage`; ou Supabase → RLS ou função do banco).
+Só `provedor-dados.tsx` importa de `@/infrastructure`, e ele escolhe o adaptador. Telas nunca acessam um adaptador direto; o que muda por modo vem de `useModo()`.
 
 ## 5. Convenções
 
@@ -81,19 +89,20 @@ Armadilhas do Next neste projeto:
 - Breakpoints são próprios (`sm` = 641px, `lg` = 961px…) e as telas usam `max-*`.
 - Reutilize `Button` (variantes `padrao`, `primario`, `perigo`, `discreto`, `icone`), `Dialogo`, `Campo`, `Vazio`, `Carregando`, `Etiqueta` e `Foto`.
 - `select`, `checkbox` e `radio` são nativos de propósito, estilizados com `campo-texto`, `seta-select` e `foco-dentro`.
-- Compare a tela com a equivalente em `prototipo/`, em 1280px e 390px.
+- Confira a tela em 1280px e 390px.
 
 ## 7. Cuidados
 
-- **Autenticação:** simulada. A senha não é conferida e a guarda do painel roda só no cliente (`src/components/painel/casca.tsx`). Não trate como segurança real.
-- **Isolamento:** toda leitura ou alteração de dados da organização passa por `proprios()` ou `buscarProprio()`; o que cruza organizações passa por `podeVer()` ou `estaNaVitrine()`. Mudou algo aqui, teste com duas organizações.
+- **Autenticação:** no modo real, Supabase Auth com senha e confirmação de e-mail; `proxy.ts` guarda o painel, mas quem protege os dados é o RLS. No modo demonstração, a senha não é conferida. Cadastro e recuperação de senha nunca dizem se um e-mail tem conta.
+- **Isolamento:** no mock, toda leitura ou alteração de dados da organização passa por `proprios()` ou `buscarProprio()`, e o que cruza organizações passa por `podeVer()` ou `estaNaVitrine()`. No banco, leitura própria é por RLS (`org_da_conta()`), o que cruza organizações sai por funções de leitura, e toda escrita é uma função `security definer` que começa com `exigir_org()` e filtra por `org_id`; escrita direta nas tabelas é revogada. Regra nova entra primeiro como teste de contrato (`tests/integration/contrato/`) e em `rls.test.ts`, com duas organizações e visitante.
+- **Chaves:** o app só usa a chave pública. A chave de serviço local vem do `supabase status` nos testes e nunca é gravada nem chega ao bundle.
 - **Dados de interessados:** só a organização dona do animal vê. Indicadores da rede saem apenas agregados. Contato de organização não sai em leitura pública ou da rede: use `organizacaoPublica()`.
 - **Privacidade:** texto que cita uma pessoa guarda `MARCA_PESSOA` e `pessoaId`, nunca o nome. Mudou o aviso em `/privacidade`? Mude `VERSAO_PRIVACIDADE`. Pendências de LGPD em `.lgpd/gaps.md`.
 - **Adoção:** o status `adotado` só muda por `registrarAdocao` e `registrarDevolucao`, nunca por `mudarStatus`.
-- **Armazenamento:** `localStorage` na chave `viralar:v2` (`nucleo.ts`). Mudou o formato de `DadosDaRede`? Converta os estados já salvos em `atualizacao.ts`.
+- **Armazenamento:** no modo demonstração, `localStorage` na chave `viralar:v2` (`nucleo.ts`); mudou o formato de `DadosDaRede`? Converta os estados já salvos em `atualizacao.ts`. No modo real, mudança de esquema é uma migração nova em `supabase/migrations/`, nunca edição de uma já aplicada. Favoritos ficam no navegador nos dois modos (`viralar:favoritos`). O seed só roda no banco local e no de homologação.
 - **Compatibilidade:** pesos em `src/domain/compatibilidade.ts` são provisórios. O cálculo sugere; quem decide é a organização.
 - **Pagamentos:** não existem no projeto.
-- **Integrações:** nenhuma. E-mail e WhatsApp são só preferências salvas. Supabase é o destino planejado, mas só entra com uma change própria no OpenSpec.
+- **Integrações:** só o Supabase. Os únicos e-mails são os de conta (confirmação e recuperação), com modelos em `supabase/templates/`. Avisos por e-mail e WhatsApp são só preferências salvas.
 - **Conteúdo:** não invente depoimentos, métricas ou resultados.
 
 ## 8. Permissões
@@ -107,7 +116,6 @@ Além do que está no `AGENTS.md`, **pergunte antes de**:
 **Nunca:**
 
 - Abra arquivos `.env`
-- Edite ou apague `prototipo/` sem pedido explícito
 - Importe `@/infrastructure` numa tela ou React em `src/domain/`
 
 ## 9. Antes de terminar
@@ -117,6 +125,16 @@ Além do que está no `AGENTS.md`, **pergunte antes de**:
 3. Tela mudou? Conferida em 1280px e 390px, com teclado e nos estados de carregamento, vazio e erro.
 4. Tarefa do OpenSpec concluída? Marque em `tasks.md` só depois de verificar.
 5. Resuma o que mudou, o que foi testado e o que ficou pendente.
+
+## Agent skills
+
+### Issue tracker
+
+O trabalho fica no OpenSpec: cada change em `openspec/changes/<nome>/` é a spec, e o `tasks.md` dela é a lista de tarefas. Não há GitHub Issues. Veja `docs/agents/issue-tracker.md`.
+
+### Domain docs
+
+Contexto único: `GLOSSARY.md` e `docs/adr/` na raiz, criados só quando forem necessários. Veja `docs/agents/domain.md`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

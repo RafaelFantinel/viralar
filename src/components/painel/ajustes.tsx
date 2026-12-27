@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { ICONE, IconeNivel } from "@/components/comum/exibicao";
 import { Dialogo, useAberto } from "@/components/comum/dialogo";
 import { AREA, Campo, ENTRADA, focarPrimeiroErro, GRADE_CAMPOS, LARGO, OPCAO_NIVEL } from "@/components/comum/formulario";
-import { useAcao } from "@/components/dados/provedor-dados";
+import { useAcao, useModo } from "@/components/dados/provedor-dados";
 import { NIVEIS } from "@/domain/rotulos";
 import type { Nivel, Organizacao } from "@/domain/tipos";
 import { BLOCO, Cabecalho, ComOrg, TITULO_BLOCO } from "./comum";
@@ -117,7 +117,7 @@ export function Ajustes() {
     <>
       <Cabecalho titulo="Ajustes" texto="Dados que aparecem na vitrine e preferências do seu ambiente." />
       <ComOrg>{(org) => <FormularioAjustes key={org.id} org={org} />}</ComOrg>
-      <Recomecar />
+      {useModo() === "demonstracao" && <Recomecar />}
     </>
   );
 }

@@ -1,5 +1,5 @@
 // Textos que citam alguém guardam só o id: ao excluir a pessoa, o nome some de todo o histórico.
-import type { DadosDaRede } from "@/domain/tipos";
+import type { DadosDaRede } from "./tipos";
 
 export const MARCA_PESSOA = "{pessoa}";
 export const PESSOA_REMOVIDA = "pessoa removida";

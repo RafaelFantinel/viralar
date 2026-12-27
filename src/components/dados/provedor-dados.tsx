@@ -1,10 +1,12 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { toast } from "sonner";
-import { ErroDeUso, mensagemParaPessoa } from "@/application/erros";
-import type { Repositorio } from "@/application/portas";
+import { ErroDeUso, ErroSemSessao, mensagemParaPessoa } from "@/application/erros";
+import type { ModoDados, Repositorio } from "@/application/portas";
 import { criarRepositorioMock } from "@/infrastructure/mock/repositorio-mock";
+import { configuracaoDoAmbiente, criarClienteNavegador } from "@/infrastructure/supabase/cliente";
+import { criarRepositorioSupabase } from "@/infrastructure/supabase/repositorio-supabase";
 
 export interface Avisador {
   sucesso(texto: string): void;
@@ -26,15 +28,22 @@ function registrarSeInesperado(erro: unknown) {
   if (!(erro instanceof ErroDeUso)) console.error("Erro inesperado", erro);
 }
 
+/** Com o Supabase configurado no build, modo real; sem ele, a demonstração no localStorage. */
+export function criarRepositorioPadrao(): Repositorio {
+  const configuracao = configuracaoDoAmbiente();
+  if (!configuracao) return criarRepositorioMock(localStorage);
+  return criarRepositorioSupabase({ cliente: criarClienteNavegador(configuracao), armazenamento: localStorage, enderecoDoSite: location.origin });
+}
+
 interface PropsProvedor {
   children: ReactNode;
-  /** Troca a fonte dos dados; por padrão, o mock no localStorage do navegador. */
+  /** Troca a fonte dos dados; por padrão, a escolhida por criarRepositorioPadrao. */
   criarRepositorio?: () => Repositorio;
   avisador?: Avisador;
 }
 
 // O repositório só existe no navegador: no servidor e na primeira renderização as consultas ainda estão carregando.
-export function ProvedorDados({ children, criarRepositorio = () => criarRepositorioMock(localStorage), avisador = avisadorPadrao }: PropsProvedor) {
+export function ProvedorDados({ children, criarRepositorio = criarRepositorioPadrao, avisador = avisadorPadrao }: PropsProvedor) {
   const [repositorio] = useState(() => (typeof window === "undefined" ? null : criarRepositorio()));
   const [versao, setVersao] = useState(0);
   const alterou = useCallback(() => setVersao((v) => v + 1), []);
@@ -46,6 +55,18 @@ function useDados(): ValorDados {
   const valor = useContext(ContextoDados);
   if (!valor) throw new Error("useDados precisa estar dentro de <ProvedorDados>.");
   return valor;
+}
+
+const semAssinatura = () => () => {};
+
+/**
+ * Modo dos dados; null no servidor e durante a hidratação. No navegador o repositório já existe na primeira
+ * renderização, e devolver o modo ali faria a tela divergir do HTML que veio do servidor.
+ */
+export function useModo(): ModoDados | null {
+  const hidratado = useSyncExternalStore(semAssinatura, () => true, () => false);
+  const repositorio = useDados().repositorio;
+  return hidratado ? repositorio?.sessao.modo ?? null : null;
 }
 
 /** Avisos que não vêm de uma alteração de dados, como uma foto recusada. */
@@ -94,6 +115,8 @@ export function useAcao() {
     } catch (erro) {
       registrarSeInesperado(erro);
       avisador.erro(mensagemParaPessoa(erro));
+      // A sessão caiu: as consultas rodam de novo, e a casca do painel, sem organização, leva para Entrar.
+      if (erro instanceof ErroSemSessao) alterou();
       return { ok: false };
     }
   }, [repositorio, alterou, avisador]);

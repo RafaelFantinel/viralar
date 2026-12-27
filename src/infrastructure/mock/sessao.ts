@@ -1,4 +1,4 @@
-import { ErroDeUso } from "@/application/erros";
+import { ErroDeUso, MENSAGEM_NAO_ENTROU } from "@/application/erros";
 import { ajustesEsquema, organizacaoEsquema } from "@/application/esquemas";
 import { validar } from "@/application/esquemas/validar";
 import type { RepositorioSessao } from "@/application/portas";
@@ -20,13 +20,15 @@ export function criarSessao(nucleo: Nucleo): RepositorioSessao {
   }
 
   return {
+    modo: "demonstracao",
     contasDemo: async () => nucleo.ler().organizacoes.map(organizacaoPublica),
     orgAtual: async () => buscarOrg(nucleo.ler().sessao) ?? null,
     entrar,
+    // Na demonstração a senha não é conferida, e nenhum e-mail é enviado.
     async entrarComEmail(email) {
       const org = nucleo.ler().organizacoes.find((o) => normalizar(o.email) === normalizar(email));
       // Não diz se o e-mail existe: isso revelaria quem tem conta.
-      if (!org) throw new ErroDeUso("Não foi possível entrar. Confira o e-mail e a senha ou crie uma conta.");
+      if (!org) throw new ErroDeUso(MENSAGEM_NAO_ENTROU);
       await entrar(org.id);
     },
     sair: async () => nucleo.alterar((r) => { r.sessao = null; }),
@@ -41,7 +43,11 @@ export function criarSessao(nucleo: Nucleo): RepositorioSessao {
         r.organizacoes.push({ id, cor: CORES_NOVAS_ORGS[indice], sobre: "", canais: { painel: true, email: true, whatsapp: false }, ...campos });
         r.sessao = id;
       });
+      return { confirmarEmail: false };
     },
+    reenviarConfirmacao: async () => {},
+    recuperarSenha: async () => {},
+    redefinirSenha: async () => {},
     async salvarOrganizacao(dados) {
       const campos = validar(ajustesEsquema, dados);
       const orgId = nucleo.orgLogada();

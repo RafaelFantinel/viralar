@@ -7,7 +7,8 @@ import { LayoutDashboard, Menu } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Marca } from "@/components/comum/exibicao";
-import { useConsulta } from "@/components/dados/provedor-dados";
+import { useConsulta, useModo } from "@/components/dados/provedor-dados";
+import type { ModoDados } from "@/application/portas";
 
 const LINKS = [["/", "Adotar"], ["/encontrar", "Encontrar meu par"], ["/#como-funciona", "Como funciona"], ["/#para-organizacoes", "Para ONGs e protetores"]] as const;
 
@@ -54,13 +55,19 @@ export function Topo() {
   return <Suspense fallback={<ConteudoTopo atual="" />}><TopoComRota /></Suspense>;
 }
 
+const APRESENTACAO: Record<ModoDados, string> = {
+  demonstracao: "Protótipo com dados fictícios. Organizações, pessoas e números são inventados; as fotos são do Unsplash.",
+  real: "Rede colaborativa de adoção: cada ONG ou protetor cuida do próprio ambiente e escolhe, animal por animal, o que compartilha.",
+};
+
 export function Rodape() {
+  const modo = useModo();
   return (
     <footer className="border-t border-linha">
       <div className="limite flex justify-between gap-10 py-10 max-md:flex-col">
         <div>
           <Marca />
-          <p className="mt-3 max-w-[46ch] text-[0.9375rem] text-tinta-2">Protótipo com dados fictícios. Organizações, pessoas e números são inventados; as fotos são do Unsplash.</p>
+          {modo && <p className="mt-3 max-w-[46ch] text-[0.9375rem] text-tinta-2">{APRESENTACAO[modo]}</p>}
         </div>
         <nav aria-label="Rodapé" className="grid grid-cols-[repeat(2,auto)] content-start gap-x-8 gap-y-1 max-xs:grid-cols-1 [&_a]:py-1.5 [&_a]:text-[0.9375rem] [&_a]:text-tinta">
           <Link href="/">Animais para adoção</Link>
