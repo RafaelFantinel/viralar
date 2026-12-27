@@ -100,6 +100,7 @@ Armadilhas do Next neste projeto:
 - **Dados de interessados:** só a organização dona do animal vê. Indicadores da rede saem apenas agregados. Contato de organização não sai em leitura pública ou da rede: use `organizacaoPublica()`.
 - **Privacidade:** texto que cita uma pessoa guarda `MARCA_PESSOA` e `pessoaId`, nunca o nome. Mudou o aviso em `/privacidade`? Mude `VERSAO_PRIVACIDADE`. Pendências de LGPD em `.lgpd/gaps.md`.
 - **Adoção:** o status `adotado` só muda por `registrarAdocao` e `registrarDevolucao`, nunca por `mudarStatus`.
+- **Prazo de guarda:** `interno.apagar_encerradas()` roda todo dia pelo `pg_cron` com a regra de `guardaVencida`. Os 180 dias estão no SQL e em `DIAS_GUARDA_ENCERRADAS`: mude os dois juntos.
 - **Armazenamento:** os dados da rede ficam só no banco; mudança de esquema é uma migração nova em `supabase/migrations/`, nunca edição de uma já aplicada. No navegador ficam só os favoritos (`viralar:favoritos`) e as respostas de "Encontrar meu par" (`viralar:perfil`, na `sessionStorage`). A chave `viralar:v2` do antigo modo demonstração é apagada ao abrir o app (`repositorio-supabase.ts`). O seed só roda no banco local e no de homologação.
 - **Compatibilidade:** pesos em `src/domain/compatibilidade.ts` são provisórios. O cálculo sugere; quem decide é a organização.
 - **Pagamentos:** não existem no projeto.

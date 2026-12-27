@@ -11,7 +11,7 @@ Cada plano vira uma change no OpenSpec quando começar (`AGENTS.md`, "Issue trac
 | 1 | [Concluir a change atual](01-concluir-change-atual.md) | — | P |
 | 2 | [Tirar o mock do app](02-tirar-mock-do-app.md) | 1 | M |
 | 3 | [Fotos no Supabase Storage](03-fotos-no-storage.md) | 1 | M |
-| 4 | [Retenção no servidor](04-retencao-no-servidor.md) | 1 | P |
+| 4 | [Retenção no servidor](04-retencao-no-servidor.md) (feito em 2026-12-27) | 1 | P |
 | 5 | [Páginas de erro e de não encontrado](05-paginas-de-erro.md) | — | P |
 | 6 | [Prontidão para dados reais](06-prontidao-dados-reais.md) | 2, 4 | M (parte fora do código) |
 | 7 | [Implantação](07-implantacao.md) | 1 a 6 | M (depende do usuário) |

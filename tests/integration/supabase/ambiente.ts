@@ -52,3 +52,10 @@ export async function recriarDados(): Promise<void> {
 export function executarSql(...comandos: string[]): void {
   for (const sql of comandos) execFileSync("npx", ["supabase", "db", "query", sql], { stdio: ["ignore", "ignore", "pipe"] });
 }
+
+/** Uma consulta como dono do banco local, para conferir o que a API não mostra (agendamentos, permissões). */
+export function consultarSql(sql: string): Record<string, unknown>[] {
+  const saida = execFileSync("npx", ["supabase", "db", "query", "-o", "json", sql], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+  const lido = JSON.parse(saida) as { rows: Record<string, unknown>[] } | Record<string, unknown>[];
+  return Array.isArray(lido) ? lido : lido.rows;
+}
