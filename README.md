@@ -14,7 +14,7 @@ cp .env.example .env.local  # preencha com API_URL e a chave publishable de `npx
 npm run dev                 # http://localhost:3000
 ```
 
-Sem `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, o `npm run build` para com uma mensagem que diz o que falta, e o `npm run dev` mostra o mesmo erro no navegador.
+Sem `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, o `npm run build` para com uma mensagem que diz o que falta, e o `npm run dev` mostra o mesmo erro no navegador. O build também lê a vitrine do banco, então o Supabase precisa estar no ar.
 
 O formulário de interesse usa o Cloudflare Turnstile contra robôs. Localmente valem as chaves de teste da Cloudflare, sem configurar nada, mas é preciso internet. Num projeto hospedado, configure antes de publicar:
 

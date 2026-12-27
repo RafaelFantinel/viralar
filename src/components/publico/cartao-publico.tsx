@@ -16,10 +16,12 @@ interface PropsCartao {
   favorito: boolean;
   aoFavoritar: (animal: Animal) => void;
   extra?: ReactNode;
+  /** Momento da leitura; sem ele, vale o relógio do navegador. */
+  agora?: number;
 }
 
-export function CartaoPublico({ animal, org, favorito, aoFavoritar, extra }: PropsCartao) {
-  const espera = diasDesde(animal.cadastradoEm);
+export function CartaoPublico({ animal, org, favorito, aoFavoritar, extra, agora }: PropsCartao) {
+  const espera = diasDesde(animal.cadastradoEm, agora);
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-raio-g border border-linha bg-papel transition-[box-shadow,border-color] duration-200 hover:border-linha-media hover:shadow-sombra has-[h3_a:focus-visible]:outline-3 has-[h3_a:focus-visible]:outline-offset-2 has-[h3_a:focus-visible]:outline-foco">
       <div className="relative aspect-square overflow-hidden bg-cinza-suave">

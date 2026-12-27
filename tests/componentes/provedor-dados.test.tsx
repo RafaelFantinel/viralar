@@ -34,7 +34,27 @@ function TamanhoDaVitrine() {
   return <p>{consulta.carregando ? "carregando" : consulta.dados?.length}</p>;
 }
 
+function ComInicial({ consultar }: { consultar: () => Promise<string> }) {
+  const { carregando, dados, erro } = useConsulta(consultar, [], "do servidor");
+  return <p>{carregando ? "carregando" : erro ?? dados}</p>;
+}
+const montarComInicial = (consultar: () => Promise<string>) =>
+  render(<ProvedorDados criarRepositorio={() => criarRepositorioMock(memoria())}><ComInicial consultar={consultar} /></ProvedorDados>);
+
 describe("ProvedorDados", () => {
+  test("should_replace_server_data_when_first_read_arrives", async () => {
+    montarComInicial(async () => "do banco");
+    expect([screen.getByText("do servidor"), await screen.findByText("do banco")]).toHaveLength(2);
+  });
+
+  test("should_keep_server_data_when_first_read_fails", async () => {
+    const registro = vi.spyOn(console, "error").mockImplementation(() => {});
+    montarComInicial(async () => { throw new TypeError("fora do ar"); });
+    await waitFor(() => expect(registro).toHaveBeenCalled());
+    registro.mockRestore();
+    expect(screen.getByText("do servidor")).toBeTruthy();
+  });
+
   test("should_hydrate_without_mismatch_when_screen_reads_data", async () => {
     const arvore = <ProvedorDados criarRepositorio={() => criarRepositorioMock(memoria())}><TamanhoDaVitrine /></ProvedorDados>;
     // No servidor não há window, então o repositório ainda não existe.

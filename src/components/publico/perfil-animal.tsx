@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
 import { useState } from "react";
 import { ArrowLeft, Baby, Cat, CircleCheck, Clock, Dog, MapPin, PawPrint, type LucideIcon } from "lucide-react";
 import type { Repositorio } from "@/application/portas";
@@ -9,14 +8,11 @@ import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 import { Carregando, Foto, ICONE, Quadro, SeloOrg, TONS_TEXTO, Vazio, type Tom } from "@/components/comum/exibicao";
 import { useAcao, useConsulta } from "@/components/dados/provedor-dados";
-import { useTituloDaPagina } from "@/components/comum/titulo";
-import { MARCA } from "@/domain/marca";
 import { ENERGIAS, PORTES } from "@/domain/rotulos";
 import { diasDesde, plural, resumoAnimal } from "@/domain/texto";
-import type { Animal, OrganizacaoPublica } from "@/domain/tipos";
+import type { Animal } from "@/domain/tipos";
 import { CartaoPublico } from "./cartao-publico";
-
-const MAXIMO_SEMELHANTES = 4;
+import { montarPerfil, type DadosPerfil } from "./dados-perfil";
 
 export function NaoEstaNaVitrine() {
   return (
@@ -32,28 +28,9 @@ export function NaoEstaNaVitrine() {
   );
 }
 
-interface DadosPerfil {
-  animal: Animal;
-  org: OrganizacaoPublica;
-  semelhantes: Animal[];
-  orgPorId: Record<string, OrganizacaoPublica>;
-  favoritos: string[];
-}
-
-/** Mesma espécie, energia mais próxima primeiro e, no empate, quem espera há mais tempo. */
-function escolherSemelhantes(animal: Animal, vitrine: Animal[]) {
-  return vitrine
-    .filter((a) => a.id !== animal.id && a.especie === animal.especie)
-    .sort((a, b) => Math.abs(a.energia - animal.energia) - Math.abs(b.energia - animal.energia) || a.cadastradoEm - b.cadastradoEm)
-    .slice(0, MAXIMO_SEMELHANTES);
-}
-
 async function carregarPerfil(r: Repositorio, id: string): Promise<DadosPerfil | null> {
-  const animal = await r.vitrine.animalPublico(id);
-  if (!animal) return null;
-  const [vitrine, organizacoes, favoritos] = await Promise.all([r.vitrine.vitrine(), r.vitrine.organizacoes(), r.vitrine.favoritos()]);
-  const orgPorId = Object.fromEntries(organizacoes.map((o) => [o.id, o]));
-  return { animal, org: orgPorId[animal.orgId], semelhantes: escolherSemelhantes(animal, vitrine), orgPorId, favoritos };
+  const [animal, animais, organizacoes, favoritos] = await Promise.all([r.vitrine.animalPublico(id), r.vitrine.vitrine(), r.vitrine.organizacoes(), r.vitrine.favoritos()]);
+  return animal ? montarPerfil(animal, { animais, organizacoes, agora: Date.now() }, favoritos) : null;
 }
 
 const CONVIVIO: [keyof Pick<Animal, "criancas" | "caes" | "gatos">, string, LucideIcon][] = [["criancas", "crianças", Baby], ["caes", "cães", Dog], ["gatos", "gatos", Cat]];
@@ -108,8 +85,8 @@ function Galeria({ animal }: { animal: Animal }) {
   );
 }
 
-function Resumo({ animal, org }: { animal: Animal; org: OrganizacaoPublica }) {
-  const dias = diasDesde(animal.cadastradoEm);
+function Resumo({ animal, org, agora }: Pick<DadosPerfil, "animal" | "org" | "agora">) {
+  const dias = diasDesde(animal.cadastradoEm, agora);
   const rotina = [
     ["Energia", ENERGIAS[animal.energia]],
     ["Sozinho por dia", `até ${animal.horasSozinho} horas`],
@@ -142,14 +119,14 @@ function Resumo({ animal, org }: { animal: Animal; org: OrganizacaoPublica }) {
   );
 }
 
-export function PerfilAnimal({ id }: { id: string }) {
-  const consulta = useConsulta((r) => carregarPerfil(r, id), [id]);
+/** Com `inicial`, o que o servidor leu aparece na hora, e a tela confere com o banco em seguida. */
+export function PerfilAnimal({ id, inicial }: { id: string; inicial?: DadosPerfil | null }) {
+  const consulta = useConsulta((r) => carregarPerfil(r, id), [id], inicial);
   const agir = useAcao();
-  useTituloDaPagina(consulta.dados ? `${consulta.dados.animal.nome} para adoção | ${MARCA}` : undefined);
   if (consulta.carregando) return <div className="limite"><Carregando /></div>;
   if (consulta.erro) return <div className="limite py-8"><p role="alert" className="text-vermelho">{consulta.erro}</p></div>;
   if (!consulta.dados) return <NaoEstaNaVitrine />;
-  const { animal, org, semelhantes, orgPorId, favoritos } = consulta.dados;
+  const { animal, org, semelhantes, orgPorId, favoritos, agora } = consulta.dados;
   return (
     <div className="limite pt-6 pb-20">
       <Link href="/" className="mb-3 inline-flex min-h-11 items-center gap-2 font-medium text-tinta-2 no-underline hover:text-tinta hover:underline">
@@ -157,7 +134,7 @@ export function PerfilAnimal({ id }: { id: string }) {
       </Link>
       <div className="grid grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] items-start gap-12 max-lg:grid-cols-1 max-lg:gap-8">
         <Galeria key={animal.id} animal={animal} />
-        <Resumo animal={animal} org={org} />
+        <Resumo animal={animal} org={org} agora={agora} />
       </div>
       <div className="mt-14 grid grid-cols-[1.4fr_1fr_1fr] gap-12 max-lg:grid-cols-1 max-lg:gap-8">
         <section><h2 className="mb-3.5">A história</h2><p className="max-w-[60ch] text-[1.0625rem]">{animal.historia}</p></section>
@@ -169,17 +146,11 @@ export function PerfilAnimal({ id }: { id: string }) {
           <h2 className="mb-3.5">Ritmo parecido, também esperando</h2>
           <div className="grid grid-cols-4 gap-6 max-lg:grid-cols-2 max-xs:grid-cols-1">
             {semelhantes.map((a) => (
-              <CartaoPublico key={a.id} animal={a} org={orgPorId[a.orgId]} favorito={favoritos.includes(a.id)} aoFavoritar={(alvo) => agir((r) => r.vitrine.alternarFavorito(alvo.id))} />
+              <CartaoPublico key={a.id} agora={agora} animal={a} org={orgPorId[a.orgId]} favorito={favoritos.includes(a.id)} aoFavoritar={(alvo) => agir((r) => r.vitrine.alternarFavorito(alvo.id))} />
             ))}
           </div>
         </section>
       )}
     </div>
   );
-}
-
-/** Lê o id da rota. Precisa de <Suspense> acima, porque o id só é conhecido no navegador. */
-export function PerfilPelaRota() {
-  const { id } = useParams<{ id: string }>();
-  return <PerfilAnimal id={id} />;
 }

@@ -8,6 +8,17 @@ export interface Contexto {
   armazenamento: Armazenamento;
   /** Endereço do app, para os links dos e-mails de confirmação e recuperação. */
   enderecoDoSite: string;
+  /** Renova o HTML público guardado no servidor. Os testes do banco não têm esse cache. */
+  aoMudarVitrine?: () => Promise<void>;
+}
+
+/** A alteração já está no banco: se a renovação falhar, só fica registrada, e o HTML guardado vence sozinho. */
+export async function renovarPaginasPublicas({ aoMudarVitrine }: Contexto): Promise<void> {
+  try {
+    await aoMudarVitrine?.();
+  } catch (erro) {
+    console.error("As páginas públicas não foram renovadas", erro);
+  }
 }
 
 /** Sem sessão, nem pergunta ao banco: a resposta seria a mesma recusa, só mais lenta. */

@@ -5,7 +5,7 @@ import type { Animal } from "@/domain/tipos";
 import { adocaoDaLinha, animalDaLinha, paraIso } from "./conversao";
 import { exigirSessao, type Contexto } from "./contexto";
 import { chamar } from "./erros";
-import { comFotosAssinadas, conferirFotos } from "./fotos";
+import { comFotosAssinadas, vitrineMudou } from "./fotos";
 import { lerProprios, minhasSolicitacoes } from "./leituras";
 
 export function criarSolicitacoesSupabase(ctx: Contexto): RepositorioSolicitacoes {
@@ -22,14 +22,14 @@ export function criarSolicitacoesSupabase(ctx: Contexto): RepositorioSolicitacoe
       const { data, observacoes } = validar(registroAdocaoEsquema(Date.now()), registro);
       await exigirSessao(ctx);
       const feito = await chamar<{ animal: Record<string, unknown>; encerradas: number }>(cliente, "registrar_adocao", { p_id: id, p_data: paraIso(data), p_observacoes: observacoes });
-      await conferirFotos(ctx);
+      await vitrineMudou(ctx);
       const [animal]: Animal[] = await comFotosAssinadas(ctx, [animalDaLinha(feito.animal)]);
       return { animal, encerradas: feito.encerradas };
     },
     minhasAdocoes: () => lerProprios(ctx, "adocoes", "data", adocaoDaLinha),
     async registrarDevolucao(adocaoId) {
       await escrever("registrar_devolucao", { p_adocao_id: adocaoId });
-      await conferirFotos(ctx);
+      await vitrineMudou(ctx);
     },
     retirarOutrosAnimais: (id) => escrever("retirar_outros_animais", { p_id: id }),
     excluirSolicitacao: (id) => escrever("excluir_solicitacao", { p_id: id }),

@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
+import { renovarVitrine } from "@/app/acoes";
 import { ErroDeUso, ErroSemSessao, mensagemParaPessoa } from "@/application/erros";
 import type { Repositorio } from "@/application/portas";
 import { criarClienteNavegador } from "@/infrastructure/supabase/cliente";
@@ -31,7 +32,7 @@ function registrarSeInesperado(erro: unknown) {
 /** Sem o Supabase configurado no build, lança um erro que diz o que falta (o prebuild já barra o build de produção). */
 export function criarRepositorioPadrao(): Repositorio {
   const cliente = criarClienteNavegador(exigirConfiguracao());
-  return criarRepositorioSupabase({ cliente, armazenamento: localStorage, enderecoDoSite: location.origin });
+  return criarRepositorioSupabase({ cliente, armazenamento: localStorage, enderecoDoSite: location.origin, aoMudarVitrine: renovarVitrine });
 }
 
 interface PropsProvedor {
@@ -61,10 +62,13 @@ export const useAvisador = () => useDados().avisador;
 
 export type EstadoConsulta<T> = { carregando: true; dados?: undefined; erro?: undefined } | { carregando: false; dados: T; erro?: undefined } | { carregando: false; dados?: undefined; erro: string };
 
-/** Roda a consulta de novo a cada alteração feita pelo app ou quando as dependências mudam. */
-export function useConsulta<T>(consulta: (repositorio: Repositorio) => Promise<T>, dependencias: readonly unknown[] = []): EstadoConsulta<T> {
+/**
+ * Roda a consulta de novo a cada alteração feita pelo app ou quando as dependências mudam.
+ * `inicial` é o que o servidor já leu: aparece até a primeira leitura chegar, e continua se ela falhar.
+ */
+export function useConsulta<T>(consulta: (repositorio: Repositorio) => Promise<T>, dependencias: readonly unknown[] = [], inicial?: T): EstadoConsulta<T> {
   const { repositorio, versao } = useDados();
-  const [estado, setEstado] = useState<EstadoConsulta<T>>({ carregando: true });
+  const [estado, setEstado] = useState<EstadoConsulta<T>>(() => (inicial === undefined ? { carregando: true } : { carregando: false, dados: inicial }));
 
   useEffect(() => {
     if (!repositorio) return;
@@ -73,7 +77,7 @@ export function useConsulta<T>(consulta: (repositorio: Repositorio) => Promise<T
       (dados) => { if (ativa) setEstado({ carregando: false, dados }); },
       (erro: unknown) => {
         registrarSeInesperado(erro);
-        if (ativa) setEstado({ carregando: false, erro: mensagemParaPessoa(erro) });
+        if (ativa) setEstado((atual) => (inicial !== undefined && atual.dados === inicial ? atual : { carregando: false, erro: mensagemParaPessoa(erro) }));
       },
     );
     return () => { ativa = false; };
