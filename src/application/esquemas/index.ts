@@ -54,9 +54,28 @@ export const organizacaoEsquema = z.object({
 
 export const entrarEsquema = z.object({
   email: email("Informe seu e-mail."),
-  // A senha não é conferida nesta fase; só é exigida para o formulário ser realista.
+  // Sem regra de tamanho aqui: no login, quem decide se a senha vale é o servidor.
   senha: z.string().min(1, "Informe sua senha."),
 });
+
+// O Supabase Auth guarda a senha com bcrypt, que só considera os primeiros 72 bytes.
+const MINIMO_SENHA = 8;
+const MAXIMO_SENHA = 72;
+export const senhaEsquema = z.string()
+  .min(MINIMO_SENHA, `Use pelo menos ${MINIMO_SENHA} caracteres.`)
+  .max(MAXIMO_SENHA, `Use no máximo ${MAXIMO_SENHA} caracteres.`);
+
+const confirmacaoIgual = { message: "As senhas não conferem.", path: ["confirmacao"] };
+
+/** Senha nova, digitada duas vezes. */
+export const novaSenhaEsquema = z.object({ senha: senhaEsquema, confirmacao: z.string() })
+  .refine((d) => d.senha === d.confirmacao, confirmacaoIgual);
+
+/** Formulário Criar ambiente: os campos da organização e a senha da conta. */
+export const cadastroEsquema = organizacaoEsquema.extend({ senha: senhaEsquema, confirmacao: z.string() })
+  .refine((d) => d.senha === d.confirmacao, confirmacaoIgual);
+
+export const emailEsquema = z.object({ email: email("Informe seu e-mail.") });
 
 export const ajustesEsquema = z.object({
   nome: textoObrigatorio({ maximo: 120 }),

@@ -40,7 +40,7 @@ export const ProvedorOrg = ContextoOrg.Provider;
 
 /**
  * A organização logada. A casca mantém as telas na árvore mesmo sem sessão (ocultas), para o Next validar a rota;
- * por isso só leia a organização depois que os dados da tela carregaram, ou dentro de <ComOrg>.
+ * por isso só leia a organização dentro de <ComDados> ou de <ComOrg>, que esperam a sessão.
  */
 export function useOrg(): Organizacao {
   const org = useContext(ContextoOrg);
@@ -183,7 +183,7 @@ export function ListaMovimentos({ lista, animais, compacta = false }: { lista: M
   );
 }
 
-/** O ambiente da organização logada e o que ela pode ver da rede. Os volumes da demonstração cabem numa leitura só. */
+/** O ambiente da organização logada e o que ela pode ver da rede. Os volumes de hoje cabem numa leitura só. */
 export interface DadosPainel {
   animais: Animal[];
   solicitacoes: Solicitacao[];
@@ -204,8 +204,10 @@ async function carregarPainel(r: Repositorio): Promise<DadosPainel> {
 export const useDadosPainel = () => useConsulta(carregarPainel);
 
 /** Mostra carregando ou erro até a consulta responder. */
+// Espera também a sessão: no modo real ela vem da rede e pode chegar depois dos dados da tela.
 export function ComDados<T>({ consulta, children }: { consulta: EstadoConsulta<T>; children: (dados: T) => ReactNode }) {
-  if (consulta.carregando) return <Carregando />;
+  const org = useContext(ContextoOrg);
+  if (consulta.carregando || (!org && consulta.erro === undefined)) return <Carregando />;
   if (consulta.erro !== undefined) return <p role="alert" className="text-vermelho">{consulta.erro}</p>;
   return <>{children(consulta.dados)}</>;
 }

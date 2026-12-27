@@ -1,0 +1,58 @@
+import { interesseEsquema } from "@/application/esquemas";
+import { validar } from "@/application/esquemas/validar";
+import type { RepositorioVitrine } from "@/application/portas";
+import { calcularCompatibilidade } from "@/domain/compatibilidade";
+import { VERSAO_PRIVACIDADE } from "@/domain/privacidade";
+import type { Animal, OrganizacaoPublica } from "@/domain/tipos";
+import { animalDaLinha, organizacaoPublicaDaLinha } from "./conversao";
+import type { Contexto } from "./contexto";
+import { chamar } from "./erros";
+
+// Favoritos são do visitante, que não tem conta: ficam só neste navegador.
+export const CHAVE_FAVORITOS = "viralar:favoritos";
+
+type Linhas = Record<string, unknown>[];
+
+export function criarVitrineSupabase({ cliente, armazenamento }: Contexto): RepositorioVitrine {
+  function favoritos(): string[] {
+    try {
+      const salvos: unknown = JSON.parse(armazenamento.getItem(CHAVE_FAVORITOS) ?? "[]");
+      return Array.isArray(salvos) ? salvos.filter((f): f is string => typeof f === "string") : [];
+    } catch {
+      return [];
+    }
+  }
+  const organizacoes = async (): Promise<OrganizacaoPublica[]> => (await chamar<Linhas>(cliente, "organizacoes_publicas")).map(organizacaoPublicaDaLinha);
+  const animalPublico = async (id: string): Promise<Animal | undefined> => {
+    const [linha] = await chamar<Linhas>(cliente, "animal_publico", { p_id: id });
+    return linha && animalDaLinha(linha);
+  };
+
+  return {
+    vitrine: async () => (await chamar<Linhas>(cliente, "vitrine")).map(animalDaLinha),
+    organizacoes,
+    animalPublico,
+    async enviarInteresse(animalId, dados) {
+      const { nome, email, telefone, mensagem, perfil, outrosAnimais } = validar(interesseEsquema, dados);
+      // A nota só entra no aviso para a organização; o banco confere se o animal está na vitrine.
+      const [animal, orgs] = await Promise.all([animalPublico(animalId), organizacoes()]);
+      const cidade = orgs.find((o) => o.id === animal?.orgId)?.cidade ?? "";
+      const nota = animal ? calcularCompatibilidade(perfil, animal, cidade).nota : 0;
+      return chamar<string>(cliente, "enviar_interesse", {
+        p_animal_id: animalId, campos: { nome, email, telefone, mensagem, perfil, outros_animais: outrosAnimais },
+        p_versao_privacidade: VERSAO_PRIVACIDADE, p_nota: nota,
+      });
+    },
+    favoritos: async () => favoritos(),
+    async alternarFavorito(animalId) {
+      const atuais = favoritos();
+      const marcado = atuais.includes(animalId);
+      armazenamento.setItem(CHAVE_FAVORITOS, JSON.stringify(marcado ? atuais.filter((f) => f !== animalId) : [...atuais, animalId]));
+      return !marcado;
+    },
+    // Os pedidos enviados ficam com as organizações; daqui só sai o que é deste navegador.
+    async esquecerNavegador() {
+      armazenamento.setItem(CHAVE_FAVORITOS, "[]");
+    },
+  };
+}

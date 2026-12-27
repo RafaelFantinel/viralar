@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { DIAS_GUARDA_ENCERRADAS, guardaVencida } from "@/domain/privacidade";
+import { DIAS_GUARDA_ENCERRADAS, guardaVencida, VERSAO_PRIVACIDADE } from "@/domain/privacidade";
 import { DIA } from "@/domain/rotulos";
 
 const AGORA = new Date(2026, 5, 15, 12).getTime();
@@ -20,5 +20,12 @@ describe("prazo de guarda", () => {
 
   test("should_keep_when_request_is_still_open", () => {
     expect(guardaVencida({ id: "s1", etapa: "nova", encerradaEm: null }, [], AGORA)).toBe(false);
+  });
+});
+
+describe("versão do aviso", () => {
+  // A página mostra a versão como data, e enviar_interesse recusa versões com mais de 20 caracteres.
+  test("should_be_a_date_within_database_limit_when_notice_changes", () => {
+    expect(VERSAO_PRIVACIDADE).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 });

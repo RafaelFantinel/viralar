@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { cruzarComInteressados, motivosDoPar, sugerirPares } from "@/domain/sugestoes";
 import { estaNaVitrine } from "@/domain/visibilidade";
-import { criarDadosIniciais } from "@/infrastructure/mock/dados-iniciais";
+import { criarDadosIniciais } from "../apoio/mock/dados-iniciais";
 import { AGORA, perfilBase } from "../integration/apoio";
 
 const dados = criarDadosIniciais(AGORA);

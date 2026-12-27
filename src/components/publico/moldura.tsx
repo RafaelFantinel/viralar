@@ -54,13 +54,15 @@ export function Topo() {
   return <Suspense fallback={<ConteudoTopo atual="" />}><TopoComRota /></Suspense>;
 }
 
+const APRESENTACAO = "Rede colaborativa de adoção: cada ONG ou protetor cuida do próprio ambiente e escolhe, animal por animal, o que compartilha.";
+
 export function Rodape() {
   return (
     <footer className="border-t border-linha">
       <div className="limite flex justify-between gap-10 py-10 max-md:flex-col">
         <div>
           <Marca />
-          <p className="mt-3 max-w-[46ch] text-[0.9375rem] text-tinta-2">Protótipo com dados fictícios. Organizações, pessoas e números são inventados; as fotos são do Unsplash.</p>
+          <p className="mt-3 max-w-[46ch] text-[0.9375rem] text-tinta-2">{APRESENTACAO}</p>
         </div>
         <nav aria-label="Rodapé" className="grid grid-cols-[repeat(2,auto)] content-start gap-x-8 gap-y-1 max-xs:grid-cols-1 [&_a]:py-1.5 [&_a]:text-[0.9375rem] [&_a]:text-tinta">
           <Link href="/">Animais para adoção</Link>

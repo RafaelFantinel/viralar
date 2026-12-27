@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { pendenciasDoInicio } from "@/domain/pendencias";
-import { criarDadosIniciais } from "@/infrastructure/mock/dados-iniciais";
+import { criarDadosIniciais } from "../apoio/mock/dados-iniciais";
 import { AGORA } from "../integration/apoio";
 
 const dados = criarDadosIniciais(AGORA);

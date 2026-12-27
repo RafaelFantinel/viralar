@@ -1,5 +1,5 @@
-// Contratos de acesso a dados. Hoje atendidos pelo mock em src/infrastructure/mock;
-// depois, por um adaptador de backend real, sem mudar as telas.
+// Contratos de acesso a dados, atendidos pelo adaptador do Supabase. Os testes usam um dublê que segue os mesmos
+// contratos, conferido pela suíte de contrato.
 import type { EtapaFunil, Indicadores } from "@/domain/indicadores";
 import type {
   Adocao, Animal, Canais, EtapaAberta, Lar, Movimentacao, Nivel, Notificacao, Organizacao, OrganizacaoPublica, Perfil, Solicitacao, StatusManual, TipoOrganizacao,
@@ -48,15 +48,17 @@ export interface RegistroAdocao { data: number; observacoes: string }
 export type AnimalNoPainel = { tipo: "proprio"; animal: Animal } | { tipo: "parceiro"; animal: Animal; org: OrganizacaoPublica };
 
 export interface RepositorioSessao {
-  /** Organizações listadas como contas de demonstração. */
-  contasDemo(): Promise<OrganizacaoPublica[]>;
   orgAtual(): Promise<Organizacao | null>;
-  entrar(orgId: string): Promise<void>;
-  entrarComEmail(email: string): Promise<void>;
+  entrarComEmail(email: string, senha: string): Promise<void>;
   sair(): Promise<void>;
-  cadastrarOrganizacao(campos: CamposOrganizacao): Promise<void>;
+  /** confirmarEmail: a conta só abre depois do link enviado por e-mail. */
+  cadastrarOrganizacao(campos: CamposOrganizacao & { senha: string }): Promise<{ confirmarEmail: boolean }>;
+  reenviarConfirmacao(email: string): Promise<void>;
+  /** Envia o link para criar uma senha nova; a resposta é a mesma exista ou não a conta. */
+  recuperarSenha(email: string): Promise<void>;
+  /** Grava a senha nova de quem abriu o link de recuperação. */
+  redefinirSenha(senha: string): Promise<void>;
   salvarOrganizacao(campos: AjustesOrganizacao): Promise<void>;
-  recomecar(): Promise<void>;
 }
 
 /** O que qualquer pessoa vê, sem login. */
@@ -67,6 +69,8 @@ export interface RepositorioVitrine {
   enviarInteresse(animalId: string, campos: CamposInteresse): Promise<string>;
   favoritos(): Promise<string[]>;
   alternarFavorito(animalId: string): Promise<boolean>;
+  /** Apaga o que o visitante deixou neste navegador. Pedidos já enviados ficam com as organizações. */
+  esquecerNavegador(): Promise<void>;
 }
 
 /** Gestão de animais, lares e histórico da organização logada. */
@@ -125,4 +129,5 @@ export interface Repositorio {
 export interface Armazenamento {
   getItem(chave: string): string | null;
   setItem(chave: string, valor: string): void;
+  removeItem(chave: string): void;
 }

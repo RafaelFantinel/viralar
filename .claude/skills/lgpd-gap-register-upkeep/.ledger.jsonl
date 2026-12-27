@@ -1,0 +1,1 @@
+{"action": "create", "reason": "The user asked whether fixed and open LGPD gaps were recorded locally. Only open items were in gaps.md; fixed ones lived only in a tasks.md summary, so the register had to be backfilled. A rule keeps it current.", "evidence": "references/evidence-02e3380e.md"}

@@ -1,1 +1,2 @@
 {"action": "create", "reason": "The first import of this repo produced wrong colors, a README-based body, draft status and a needs-rebuild grade. The episode was interrupted before a corrected re-import, so the lesson is to verify the import output and not report it as done.", "evidence": "references/evidence-b7def9fc.md"}
+{"action": "patch", "reason": "Import skill lacks the publish step. A draft system was invisible in the picker, and the fix was found only by inspecting the selector code. Also records the overwrite trap.", "evidence": "references/evidence-a6b35607.md"}
