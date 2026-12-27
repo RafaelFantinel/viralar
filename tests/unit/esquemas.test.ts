@@ -15,7 +15,7 @@ const primeiraMensagem = (esquema: z.ZodType, dados: unknown) => {
 };
 
 const perfil = { especie: "", porte: "", moradia: "casa", horasSozinho: 6, energia: 2, experiencia: 1, criancas: false, caes: true, gatos: false, cidade: "Campinas" };
-const interesse = { nome: "Ana Lima", email: "ana@email.example", telefone: "(19) 91234-5678", mensagem: "", perfil, aceite: true, outrosAnimais: false };
+const interesse = { nome: "Ana Lima", email: "ana@email.example", telefone: "(19) 91234-5678", mensagem: "", perfil, aceite: true, verificacao: "token-de-teste", outrosAnimais: false };
 const org = { tipo: "ong", nome: "Patas do Sul", responsavel: "Lia", cidade: "Itu", uf: "sp", telefone: "(11) 91234-5678", email: "patas@x.example", nivelPadrao: "rede" };
 const animal = {
   nome: "Bento", raca: "", historia: "", especie: "cao", sexo: "M", porte: "medio", idadeMeses: 12, energia: 2, horasSozinho: 6, experiencia: 0,

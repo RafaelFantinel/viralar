@@ -1,6 +1,6 @@
 // Traduz o que o Supabase devolve para o que a tela sabe mostrar. Só ErroDeUso chega à pessoa como está.
 import type { PostgrestError, SupabaseClient } from "@supabase/supabase-js";
-import { isAuthError, isAuthSessionMissingError } from "@supabase/supabase-js";
+import { FunctionsHttpError, isAuthError, isAuthSessionMissingError } from "@supabase/supabase-js";
 import { ErroDeUso, ErroEmailNaoConfirmado, ErroSemSessao, MENSAGEM_NAO_ENTROU } from "@/application/erros";
 
 export const MENSAGEM_MUITAS_TENTATIVAS = "Muitas tentativas. Espere alguns minutos e tente de novo.";
@@ -49,4 +49,19 @@ export function resultado<T>({ data, error }: { data: T | null; error: unknown }
 /** Chama uma função do banco (RPC) e devolve o resultado, ou lança o erro traduzido. */
 export async function chamar<T = void>(cliente: SupabaseClient, funcao: string, argumentos?: Record<string, unknown>): Promise<T> {
   return resultado<T>(await cliente.rpc(funcao, argumentos));
+}
+
+const NAO_AUTORIZADO = 401;
+
+/** Chama uma Edge Function. Recusa com { mensagem } vira ErroDeUso; o resto continua sendo erro interno. */
+export async function chamarFuncao<T>(cliente: SupabaseClient, funcao: string, corpo: Record<string, unknown>): Promise<T> {
+  const { data, error } = await cliente.functions.invoke<T>(funcao, { body: corpo });
+  if (error instanceof FunctionsHttpError) {
+    const resposta = error.context as Response;
+    if (resposta.status === NAO_AUTORIZADO) throw new ErroSemSessao();
+    const { mensagem } = (await resposta.json().catch(() => ({}))) as { mensagem?: string };
+    if (mensagem) throw new ErroDeUso(mensagem);
+  }
+  if (error) throw traduzirErro(error);
+  return data as T;
 }

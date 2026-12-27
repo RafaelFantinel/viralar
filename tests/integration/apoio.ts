@@ -31,4 +31,4 @@ export const perfilBase: Perfil = {
 };
 
 export const interesse = (email = "ana@email.example", perfil = perfilBase): CamposInteresse =>
-  ({ nome: "Ana", email, telefone: "(19) 91234-5678", mensagem: "", perfil, aceite: true, outrosAnimais: false });
+  ({ nome: "Ana", email, telefone: "(19) 91234-5678", mensagem: "", perfil, aceite: true, verificacao: "token-de-teste", outrosAnimais: false });

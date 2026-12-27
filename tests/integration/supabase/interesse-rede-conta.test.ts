@@ -5,8 +5,13 @@ import { clienteAdmin, clienteDaConta, clienteVisitante, EMAILS_SEED, recriarDad
 
 const perfil = { especie: "cao", porte: "", moradia: "casa", horasSozinho: 4, criancas: false, caes: false, gatos: false, energia: 2, experiencia: 1, cidade: "Campinas" };
 const campos = (email = "ana@email.example") => ({ nome: "Ana Souza", email, telefone: "(19) 91234-5678", mensagem: "", perfil, outros_animais: false });
-const enviar = (animal: string, email?: string) =>
-  clienteVisitante().rpc("enviar_interesse", { p_animal_id: animal, campos: campos(email), p_versao_privacidade: "2026-12-26", p_nota: 80 });
+const pedido = (animal: string, email?: string) => ({ p_animal_id: animal, campos: campos(email), p_versao_privacidade: "2026-12-26", p_nota: 80 });
+/** Pela Edge Function, como o app faz. Na pilha local a Cloudflare aceita qualquer token. */
+async function enviar(animal: string, email?: string, verificacao = "token-de-teste") {
+  const { data, error } = await clienteVisitante().functions.invoke("enviar-interesse", { body: { verificacao, animalId: animal, campos: campos(email), versao: "2026-12-26", nota: 80 } });
+  return { id: data?.id as string | undefined, mensagem: error ? ((await error.context.json()) as { mensagem?: string }).mensagem : undefined };
+}
+const quantasDe = async (animal: string) => (await clienteAdmin().from("solicitacoes").select("*", { count: "exact", head: true }).eq("animal_id", animal)).count;
 const notificacoesDe = async (org: string) => (await clienteAdmin().from("notificacoes").select("org_id, texto, link").eq("org_id", org)).data!;
 
 let dora: SupabaseClient;
@@ -19,28 +24,41 @@ beforeEach(async () => {
 
 describe("interesse de visitante", () => {
   test("should_reach_only_the_owner_when_visitor_sends_interest_for_tonha", async () => {
-    const { data: id } = await enviar("a21");
+    const { id } = await enviar("a21");
     const donos = (await clienteAdmin().from("notificacoes").select("org_id").eq("link", `/painel/interessados/${id}`)).data!.map((n) => n.org_id);
     const deDora = (await dora.from("solicitacoes").select("id").eq("id", id)).data!;
     expect([donos, deDora]).toEqual([["focinho"], []]);
   });
 
   test("should_not_let_visitor_read_back_when_interest_is_sent", async () => {
-    const { data: id } = await enviar("a21");
+    const { id } = await enviar("a21");
     const { data, error } = await clienteVisitante().from("solicitacoes").select("*").eq("id", id);
     expect([data?.length ?? 0, error?.code]).toEqual([0, "42501"]);
   });
 
   test("should_refuse_and_create_nothing_when_animal_is_tigre_of_network", async () => {
-    const { error } = await enviar("a60");
-    const { count } = await clienteAdmin().from("solicitacoes").select("*", { count: "exact", head: true }).eq("animal_id", "a60");
-    expect([error?.message, count]).toEqual(["Este animal não está mais disponível para adoção.", 0]);
+    const { mensagem } = await enviar("a60");
+    expect([mensagem, await quantasDe("a60")]).toEqual(["Este animal não está mais disponível para adoção.", 0]);
   });
 
   test("should_refuse_repeated_interest_when_same_email_has_open_request", async () => {
     await enviar("a21");
-    const { error } = await enviar("a21", " ANA@email.example ");
-    expect(error?.message).toMatch(/^Você já enviou interesse por Tonha/);
+    const { mensagem } = await enviar("a21", " ANA@email.example ");
+    expect(mensagem).toMatch(/^Você já enviou interesse por Tonha/);
+  });
+});
+
+describe("proteção contra robôs", () => {
+  test("should_refuse_and_create_nothing_when_check_is_empty", async () => {
+    const antes = await quantasDe("a21");
+    const { mensagem } = await enviar("a21", "robo@email.example", "");
+    expect([mensagem, await quantasDe("a21")]).toEqual(["Não conseguimos confirmar que você é uma pessoa. Tente de novo.", antes]);
+  });
+
+  test.each(["visitor", "account"])("should_refuse_direct_call_when_%s_skips_the_check", async (quem) => {
+    const antes = await quantasDe("a21");
+    const { error } = await (quem === "visitor" ? clienteVisitante() : dora).rpc("enviar_interesse", pedido("a21", "robo@email.example"));
+    expect([error?.code, await quantasDe("a21")]).toEqual(["42501", antes]);
   });
 });
 

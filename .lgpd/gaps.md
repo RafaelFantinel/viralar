@@ -1,6 +1,6 @@
 # LGPD: decisões e pendências
 
-Atualizado em 26/12/2026. As referências legais precisam de revisão jurídica.
+Atualizado em 27/12/2026. As referências legais precisam de revisão jurídica.
 
 ## Corrigidos em 26/12/2026
 
@@ -24,6 +24,9 @@ Atualizado em 26/12/2026. As referências legais precisam de revisão jurídica.
 | Cadastro revelava que um e-mail já tinha conta | Resposta igual à de cadastro novo, sem criar nada nem trocar a senha da conta existente | `src/infrastructure/supabase/sessao.ts`, `tests/integration/supabase/sessao-real.test.ts` |
 | Aviso não citava operador, região nem cookie | Seção "Onde ficam os dados" no modo real: Supabase como operador em São Paulo, Vercel, cookie de sessão | `src/components/publico/privacidade.tsx` |
 | Fotos dentro do banco, sem controle próprio de acesso | Storage com original privado e cópia pública só de animais na vitrine; aviso atualizado (versão 2026-12-28) | `supabase/migrations/20261227000700_fotos.sql`, `tests/integration/supabase/fotos.test.ts` |
+| Envio de interesse aceitava qualquer robô | Turnstile conferido na Edge Function `enviar-interesse`; o banco recusa a chamada direta | `supabase/functions/`, `supabase/migrations/20261227000900_interesse_verificado.sql`, `tests/integration/supabase/interesse-rede-conta.test.ts` |
+| Organização não conseguia excluir a conta | "Excluir conta" em Ajustes, com senha: apaga conta, registros e fotos | `supabase/migrations/20261227001000_excluir_organizacao.sql`, `tests/integration/supabase/excluir-conta.test.ts` |
+| Formulário de interesse dizia ser demonstração | Aviso retirado; `/privacidade` cita a Cloudflare e a exclusão de conta (versão 2026-12-29) | `src/components/publico/` |
 
 ## Decisões provisórias no código
 
@@ -33,6 +36,7 @@ Atualizado em 26/12/2026. As referências legais precisam de revisão jurídica.
 | Análise do pedido tratada como procedimento preliminar a contrato (Art. 7º, V) | Formulário de interesse | Jurídico |
 | Uso para outros animais depende de opção separada e pode ser retirado | Formulário e ficha do interessado | Jurídico |
 | Exclusão recusada com adoção em vigor | `src/infrastructure/mock/solicitacoes.ts`, `supabase/migrations/20261227000500_escrita_solicitacoes.sql` | Jurídico |
+| Excluir a conta da organização apaga também os registros de adoção, na hora e sem cópia | `excluir_organizacao` | Organizações e jurídico |
 | Só maiores de 18 anos, por declaração | Formulário de interesse | Jurídico (avaliar também o ECA Digital) |
 
 ## Antes de receber dados reais
@@ -41,16 +45,17 @@ Atualizado em 26/12/2026. As referências legais precisam de revisão jurídica.
 - [x] Apagar encerradas por rotina no servidor: `interno.apagar_encerradas()`, todo dia pelo `pg_cron` (`supabase/migrations/20261227000800_retencao.sql`, `tests/integration/supabase/retencao.test.ts`). Vale em cada projeto hospedado depois do `db push`.
 - [x] Cadastro sem revelar que um e-mail já tem conta: confirmar por e-mail. O login já não revela.
 - [ ] Conferir no Supabase hospedado se o `signUp` chamado direto pela API revela e-mail já usado (`user_already_exists`). Se revelar, avaliar captcha no cadastro.
-- [ ] Proteger o envio de interesse contra robôs (captcha, como o Turnstile). Hoje há só limites de tamanho e recusa de pedido repetido.
-- [ ] Exclusão da conta da organização, com destino definido para animais, interessados, lares e adoções.
+- [x] Proteger o envio de interesse contra robôs: Turnstile conferido no servidor. Em cada projeto hospedado, depende das chaves reais e de publicar as funções.
+- [x] Exclusão da conta da organização: tudo é apagado. Falta o jurídico confirmar o destino dos registros de adoção.
 - [ ] Definir quem é o responsável pelo serviço, o encarregado ou canal de atendimento, e publicar em `/privacidade`.
-- [ ] Trocar o texto de demonstração de `/privacidade`, do formulário de interesse e do cadastro.
-- [ ] Processo para atender pedidos de acesso, correção e exclusão.
-- [ ] Registro das operações de tratamento e plano de resposta a incidentes.
+- [x] Trocar o texto de demonstração de `/privacidade`, do formulário de interesse e do cadastro.
+- [ ] Processo para atender pedidos de acesso, correção e exclusão: rascunho em `pedidos-de-titulares.md`. Falta o canal e a revisão.
+- [ ] Registro das operações de tratamento e plano de resposta a incidentes: rascunhos em `ROPA.md` e `incidents/runbook.md`. Faltam os responsáveis e a revisão.
 
 ## Contratos
 
-- [ ] **ONGs e protetores com o ViraLar:** definir os papéis. Hipótese: a organização é controladora dos interessados e lares; o ViraLar é operador deles e controlador das contas e da vitrine.
+- [ ] **ONGs e protetores com o ViraLar:** definir os papéis. Hipótese: a organização é controladora dos interessados e lares; o ViraLar é operador deles e controlador das contas e da vitrine. Pontos do termo em `termo-organizacoes.md`; o aceite no cadastro espera o texto aprovado.
 - [ ] **Supabase e Vercel:** conferir contrato de tratamento de dados, região e transferência internacional.
+- [ ] **Cloudflare (Turnstile):** conferir contrato, papel e transferência internacional antes de usar as chaves reais.
 - [ ] **SMTP dos e-mails de conta** (confirmação e recuperação de senha): escolher o fornecedor e conferir o contrato de tratamento de dados antes de configurar no Supabase.
 - [ ] **E-mail e WhatsApp:** avaliar o fornecedor antes de integrar.

@@ -6,7 +6,7 @@ import { VERSAO_PRIVACIDADE } from "@/domain/privacidade";
 import type { Animal, OrganizacaoPublica } from "@/domain/tipos";
 import { animalDaLinha, organizacaoPublicaDaLinha } from "./conversao";
 import type { Contexto } from "./contexto";
-import { chamar } from "./erros";
+import { chamar, chamarFuncao } from "./erros";
 import { comFotosPublicas } from "./fotos";
 
 // Favoritos são do visitante, que não tem conta: ficam só neste navegador.
@@ -36,15 +36,15 @@ export function criarVitrineSupabase(ctx: Contexto): RepositorioVitrine {
     organizacoes,
     animalPublico,
     async enviarInteresse(animalId, dados) {
-      const { nome, email, telefone, mensagem, perfil, outrosAnimais } = validar(interesseEsquema, dados);
+      const { nome, email, telefone, mensagem, perfil, outrosAnimais, verificacao } = validar(interesseEsquema, dados);
       // A nota só entra no aviso para a organização; o banco confere se o animal está na vitrine.
       const [animal, orgs] = await Promise.all([animalPublico(animalId), organizacoes()]);
       const cidade = orgs.find((o) => o.id === animal?.orgId)?.cidade ?? "";
       const nota = animal ? calcularCompatibilidade(perfil, animal, cidade).nota : 0;
-      return chamar<string>(cliente, "enviar_interesse", {
-        p_animal_id: animalId, campos: { nome, email, telefone, mensagem, perfil, outros_animais: outrosAnimais },
-        p_versao_privacidade: VERSAO_PRIVACIDADE, p_nota: nota,
+      const { id } = await chamarFuncao<{ id: string }>(cliente, "enviar-interesse", {
+        verificacao, animalId, campos: { nome, email, telefone, mensagem, perfil, outros_animais: outrosAnimais }, versao: VERSAO_PRIVACIDADE, nota,
       });
+      return id;
     },
     favoritos: async () => favoritos(),
     async alternarFavorito(animalId) {

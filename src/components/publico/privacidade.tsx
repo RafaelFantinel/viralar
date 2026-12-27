@@ -30,6 +30,7 @@ const ONDE_FICAM: Secao = {
     `Pedidos, animais, lares e contas ficam no Supabase, que guarda e processa esses dados para o ${MARCA}, como operador, em servidores na região de São Paulo.`,
     "As fotos dos animais ficam no mesmo lugar. Só as de animais na vitrine são públicas; as outras aparecem para a organização e, quando ela compartilha, para as participantes da rede. Evite fotos em que apareçam pessoas.",
     "O site é hospedado na Vercel, que recebe os dados técnicos de cada acesso, como o endereço IP.",
+    "Ao enviar um pedido de adoção, a Cloudflare confere se o envio parte de uma pessoa, e não de um robô. Para isso recebe dados técnicos do navegador e o endereço IP, mas não as respostas do formulário.",
     "Quem entra no painel recebe um cookie de sessão, necessário para manter a conta conectada. Ele sai quando a pessoa usa “Sair ou trocar de conta”. Não usamos cookies de publicidade nem de medição de audiência.",
     "Favoritos ficam só neste navegador.",
   ],
@@ -49,6 +50,7 @@ const PRAZOS: Secao = {
     `Pedidos encerrados são apagados ${DIAS_GUARDA_ENCERRADAS} dias depois do encerramento.`,
     "Pedidos que viraram adoção ficam guardados com o histórico do animal, mesmo que ele seja devolvido.",
     "A organização pode apagar antes os dados de um interessado sem adoção em vigor ou de um lar.",
+    "Quando uma organização exclui a conta, tudo o que é dela é apagado na hora, inclusive os pedidos que recebeu.",
     "As respostas de “Encontrar meu par” ficam só nesta aba e somem quando ela é fechada.",
   ],
 };

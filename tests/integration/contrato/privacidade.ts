@@ -61,6 +61,10 @@ export function contratoPrivacidade(f: Fabrica) {
       await expect((await f.abrir()).vitrine.enviarInteresse("a21", semAceite)).rejects.toThrow("Marque para continuar.");
     });
 
+    test("should_reject_interest_when_robot_check_is_missing", async () => {
+      await expect((await f.abrir()).vitrine.enviarInteresse("a21", { ...interesse(), verificacao: "" })).rejects.toThrow("Conclua a verificação para enviar.");
+    });
+
     test("should_stop_considering_other_animals_when_person_withdraws", async () => {
       const r = await f.abrir("focinho");
       await r.solicitacoes.retirarOutrosAnimais("s1");

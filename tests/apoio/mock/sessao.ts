@@ -1,5 +1,5 @@
 import { ErroDeUso, MENSAGEM_NAO_ENTROU } from "@/application/erros";
-import { ajustesEsquema, organizacaoEsquema } from "@/application/esquemas";
+import { ajustesEsquema, exclusaoEsquema, organizacaoEsquema } from "@/application/esquemas";
 import { validar } from "@/application/esquemas/validar";
 import type { RepositorioSessao } from "@/application/portas";
 import { normalizar } from "@/domain/texto";
@@ -48,6 +48,24 @@ export function criarSessao(nucleo: Nucleo): RepositorioSessao {
       const campos = validar(ajustesEsquema, dados);
       const orgId = nucleo.orgLogada();
       nucleo.alterar((r) => { Object.assign(r.organizacoes.find((o) => o.id === orgId)!, campos); });
+    },
+    async excluirConta(senha) {
+      validar(exclusaoEsquema, { senha });
+      const orgId = nucleo.orgLogada();
+      const { nome } = buscarOrg(nucleo, orgId)!;
+      nucleo.alterar((r) => {
+        const deOutras = <T extends { orgId: string }>(lista: T[]) => lista.filter((i) => i.orgId !== orgId);
+        r.organizacoes = r.organizacoes.filter((o) => o.id !== orgId);
+        r.animais = deOutras(r.animais);
+        r.lares = deOutras(r.lares);
+        r.solicitacoes = deOutras(r.solicitacoes);
+        r.movimentacoes = deOutras(r.movimentacoes);
+        r.adocoes = deOutras(r.adocoes);
+        // Os avisos da rede citam o nome de quem os gerou.
+        r.notificacoes = deOutras(r.notificacoes).filter((n) => !(n.tipo === "rede" && n.texto.startsWith(`${nome} `)));
+        delete r.historicoAdocoes[orgId];
+        r.sessao = null;
+      });
     },
   };
 }

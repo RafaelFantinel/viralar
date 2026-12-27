@@ -16,6 +16,12 @@ npm run dev                 # http://localhost:3000
 
 Sem `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, o `npm run build` para com uma mensagem que diz o que falta, e o `npm run dev` mostra o mesmo erro no navegador.
 
+O formulário de interesse usa o Cloudflare Turnstile contra robôs. Localmente valem as chaves de teste da Cloudflare, sem configurar nada, mas é preciso internet. Num projeto hospedado, configure antes de publicar:
+
+1. `NEXT_PUBLIC_TURNSTILE_SITE_KEY` no ambiente do app; sem ela o build para.
+2. `npx supabase secrets set TURNSTILE_SECRET_KEY=...` e `npx supabase functions deploy enviar-interesse excluir-conta`.
+3. O app novo no ar e, só depois, `npx supabase db push --remote`: a migração fecha o envio direto ao banco, que o app antigo usa.
+
 O banco local começa com os dados fictícios do `supabase/seed.sql`: três organizações e 35 animais na vitrine. Para entrar no painel, use em `/entrar` um destes e-mails com a senha `demonstracao-local`:
 
 - `contato@focinholivre.example` (ONG Focinho Livre)
@@ -56,7 +62,7 @@ Mude `MARCA` em `src/domain/marca.ts`. Títulos das abas, cabeçalhos e textos l
 - Favoritos e as respostas de "Encontrar meu par" ficam no navegador de quem visita.
 - E-mail e WhatsApp não enviam avisos: são só preferências salvas. Os únicos e-mails são os de conta.
 - Os pesos da compatibilidade são provisórios e precisam ser validados com quem faz adoção. A nota ordena e explica; a decisão é sempre da organização.
-- Todos os dados são fictícios.
+- Os dados do seed são fictícios. Antes de receber dados reais, veja o que falta em `.lgpd/gaps.md`.
 
 ## Créditos
 

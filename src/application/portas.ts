@@ -38,6 +38,8 @@ export interface CamposInteresse {
   perfil: Perfil;
   /** Declara ser maior de idade e ter lido o aviso de privacidade. */
   aceite: true;
+  /** Token da verificação contra robôs. O servidor confere e descarta. */
+  verificacao: string;
   /** Opcional: ser considerado também para outros animais da organização. */
   outrosAnimais: boolean;
 }
@@ -59,6 +61,8 @@ export interface RepositorioSessao {
   /** Grava a senha nova de quem abriu o link de recuperação. */
   redefinirSenha(senha: string): Promise<void>;
   salvarOrganizacao(campos: AjustesOrganizacao): Promise<void>;
+  /** Apaga a conta, a organização e tudo o que é dela, depois de conferir a senha. Encerra a sessão. */
+  excluirConta(senha: string): Promise<void>;
 }
 
 /** O que qualquer pessoa vê, sem login. */
