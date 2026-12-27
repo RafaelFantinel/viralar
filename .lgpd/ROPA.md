@@ -16,7 +16,7 @@ Art. 37 da LGPD. Montado em 27/12/2026 a partir do código e das migrações. **
 | Dados | Nome da organização, responsável, e-mail, WhatsApp, cidade, UF, senha (guardada como hash pelo Supabase Auth) | Nome, tipo, cidade, UF e apresentação | IP e dados técnicos do navegador, lidos pela Cloudflare; o ViraLar recebe só um token, que não guarda |
 | Origem | A própria pessoa | A própria pessoa | Coleta automática |
 | Base legal | A definir; hipótese: execução de contrato (Art. 7º, V) | A definir | A definir; se for legítimo interesse (Art. 7º, IX), exige avaliação própria |
-| Quem recebe | Supabase; fornecedor de SMTP (a escolher) | Público; Supabase; Vercel | Cloudflare |
+| Quem recebe | Supabase; Resend | Público; Supabase; Vercel | Cloudflare |
 | Guarda | Até a organização excluir a conta | Até a organização excluir a conta ou mudar o texto | Conforme a Cloudflare (a conferir) |
 
 ## II. ViraLar como operador das organizações (hipótese)
@@ -41,7 +41,7 @@ Art. 37 da LGPD. Montado em 27/12/2026 a partir do código e das migrações. **
 | Supabase | Banco, contas, fotos e funções | Banco e fotos em São Paulo (`sa-east-1`) | Contrato, suporte fora do Brasil, onde as Edge Functions rodam |
 | Vercel | Hospeda o site; recebe IP e dados de acesso | A conferir | Contrato, região, transferência internacional |
 | Cloudflare (Turnstile) | Verificação contra robôs | Rede global | Contrato, papel (operador ou controlador), transferência internacional |
-| SMTP | E-mails de conta | A escolher | Tudo |
+| Resend | E-mails de conta e avisos às organizações; recebe o e-mail da organização | Empresa dos Estados Unidos | Contrato, transferência internacional, por quanto tempo guarda os envios |
 
 ## Medidas de segurança no código
 

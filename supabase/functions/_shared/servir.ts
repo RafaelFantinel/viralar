@@ -2,12 +2,15 @@
 import { createClient } from "npm:@supabase/supabase-js@2.121.0";
 import { corsHeaders } from "npm:@supabase/supabase-js@2.121.0/cors";
 import type { Resultado } from "./resposta.ts";
+import { segredoDoAmbiente } from "./segredo.ts";
 
 const semSessao = { auth: { persistSession: false, autoRefreshToken: false } };
 
 /** Ignora o RLS: só depois de conferir quem pede. */
 export const criarAdmin = () => createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, semSessao);
 export const criarVisitante = () => createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, semSessao);
+
+export const lerSegredo = (nome: string) => segredoDoAmbiente(Deno.env.get(nome), Deno.env.get("SUPABASE_URL"));
 
 const responder = ({ status, corpo }: Resultado) => Response.json(corpo, { status, headers: corsHeaders });
 

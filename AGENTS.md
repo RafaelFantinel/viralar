@@ -53,7 +53,7 @@ src/components/publico/   telas da área pública
 src/components/painel/    telas do painel
 src/app/                  rotas finas: (publico)/ e painel/
 supabase/                 config.jsonc, migrations/ (tabelas, RLS, funções), seed.sql (gerado), templates/ de e-mail
-supabase/functions/       Edge Functions (Deno): enviar-interesse, excluir-conta; as regras ficam em _shared/, testadas no Vitest
+supabase/functions/       Edge Functions (Deno): enviar-interesse, excluir-conta, enviar-avisos; as regras ficam em _shared/, testadas no Vitest
 scripts/                  gerar-seed.ts, fotos-do-seed.ts, enviar-fotos-do-seed.ts, checar-ambiente.ts (prebuild)
 tests/                    unit/, componentes/, integration/ (contrato/ roda no dublê e no Supabase; supabase/ só no banco local)
 tests/apoio/mock/         dublê de teste das portas, em memória; dados-iniciais.ts tem os dados fictícios do dublê e do seed
@@ -99,7 +99,7 @@ Armadilhas do Next neste projeto:
 
 - **Autenticação:** Supabase Auth com senha e confirmação de e-mail; `proxy.ts` guarda o painel, mas quem protege os dados é o RLS. O dublê de teste não confere senha; isso é testado em `sessao-real.test.ts`. Cadastro e recuperação de senha nunca dizem se um e-mail tem conta.
 - **Isolamento:** no dublê, toda leitura ou alteração de dados da organização passa por `proprios()` ou `buscarProprio()`, e o que cruza organizações passa por `podeVer()` ou `estaNaVitrine()`. No banco, leitura própria é por RLS (`org_da_conta()`), o que cruza organizações sai por funções de leitura, e toda escrita é uma função `security definer` que começa com `exigir_org()` e filtra por `org_id`; escrita direta nas tabelas é revogada. Regra nova entra primeiro como teste de contrato (`tests/integration/contrato/`) e em `rls.test.ts`, com duas organizações e visitante.
-- **Robôs:** `enviar_interesse` só aceita a chave de serviço; quem chama é a Edge Function `enviar-interesse`, depois de conferir o Turnstile. Não devolva o `execute` a `anon`. As chaves de teste (`src/lib/verificacao.ts` e `config.jsonc`) aceitam qualquer um e só valem no local.
+- **Robôs:** `enviar_interesse` só aceita a chave de serviço; quem chama é a Edge Function `enviar-interesse`, depois de conferir o Turnstile. Não devolva o `execute` a `anon`. As chaves de teste (`src/lib/verificacao.ts` e `config.jsonc`) aceitam qualquer um e só valem no local: segredo novo no `config.jsonc` entra em `SEGREDOS_DE_TESTE`, e `secrets set` para projeto hospedado roda com `--workdir` fora do projeto (`README.md`).
 - **Exclusão de conta:** `excluir-conta` confere sessão e senha e apaga fotos, banco (`excluir_organizacao`) e conta, nessa ordem, para poder ser repetida. Tabela nova com dados de organização precisa de `on delete cascade` e entra em `excluir-conta.test.ts`; aviso que cite outra organização preenche `notificacoes.origem_org`.
 - **Chaves:** o app só usa a chave pública. A chave de serviço local vem do `supabase status` nos testes e nunca é gravada nem chega ao bundle.
 - **Dados de interessados:** só a organização dona do animal vê. Indicadores da rede saem apenas agregados. Contato de organização não sai em leitura pública ou da rede: use `organizacaoPublica()`.
@@ -110,7 +110,8 @@ Armadilhas do Next neste projeto:
 - **Fotos:** `animais.fotos` guarda só caminhos (`<org_id>/<uuid>.jpg`). O original fica no bucket privado `fotos`; o bucket público `vitrine` só tem cópia de quem está na vitrine. Toda escrita que põe ou tira um animal da vitrine termina com `conferirFotos()` (`src/infrastructure/supabase/fotos.ts`). As telas recebem endereços prontos e não usam `next/image` para fotos de animais.
 - **Compatibilidade:** pesos em `src/domain/compatibilidade.ts` são provisórios. O cálculo sugere; quem decide é a organização.
 - **Pagamentos:** não existem no projeto.
-- **Integrações:** só o Supabase e o Cloudflare Turnstile. Os únicos e-mails são os de conta (confirmação e recuperação), com modelos em `supabase/templates/`. Avisos por e-mail e WhatsApp são só preferências salvas.
+- **Avisos por e-mail:** `interno.disparar_avisos()` roda a cada 5 minutos e chama `enviar-avisos`, que manda pelo Resend. O e-mail leva só contagens: nunca nome, contato, respostas nem animal. Notificação nova nasce `pendente` e entra sozinha na próxima rodada.
+- **Integrações:** só o Supabase, o Cloudflare Turnstile e o Resend. E-mails de conta (confirmação e recuperação) têm modelos em `supabase/templates/`; os de aviso, em `supabase/functions/_shared/enviar-avisos.ts`. WhatsApp é só preferência salva.
 - **Conteúdo:** não invente depoimentos, métricas ou resultados.
 
 ## 8. Permissões

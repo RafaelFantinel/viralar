@@ -157,3 +157,7 @@ A página `/privacidade` SHALL explicar dados, finalidade, quem vê, onde os dad
 #### Scenario: Conta excluída no aviso
 - **WHEN** alguém abre `/privacidade`
 - **THEN** a página diz que excluir a conta de uma organização apaga também os pedidos que ela recebeu
+
+#### Scenario: Quem envia os e-mails
+- **WHEN** alguém abre `/privacidade`
+- **THEN** a página diz que o Resend, empresa dos Estados Unidos, envia os e-mails das organizações, e que o aviso de pedido não leva os dados de quem pediu
