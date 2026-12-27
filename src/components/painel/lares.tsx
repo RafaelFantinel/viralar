@@ -48,7 +48,7 @@ function CartaoLar({ lar, animais, agora, aoEditar, aoLevar, aoExcluir }: PropsC
         {moradores.map((a) => (
           <li key={a.id} className="w-16 text-center text-[0.8125rem]">
             <Link href={`/painel/animais/${a.id}`} title={a.nome} className="group/vaga text-inherit no-underline">
-              <Foto animal={a} tamanhos="64px" className="mb-1 size-16 rounded-raio object-cover" />
+              <Foto animal={a} className="mb-1 size-16 rounded-raio object-cover" />
               <span className="group-hover/vaga:underline">{a.nome}</span>
             </Link>
           </li>

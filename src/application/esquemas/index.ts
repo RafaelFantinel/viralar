@@ -38,6 +38,7 @@ export const interesseEsquema = z.object({
   mensagem: textoOpcional(600),
   perfil: perfilEsquema.extend({ cidade: textoObrigatorio({ vazio: "Informe a sua cidade.", maximo: 80 }) }),
   aceite: marcado(),
+  verificacao: z.string().min(1, "Conclua a verificação para enviar."),
   outrosAnimais: z.boolean(),
 });
 
@@ -64,6 +65,9 @@ const MAXIMO_SENHA = 72;
 export const senhaEsquema = z.string()
   .min(MINIMO_SENHA, `Use pelo menos ${MINIMO_SENHA} caracteres.`)
   .max(MAXIMO_SENHA, `Use no máximo ${MAXIMO_SENHA} caracteres.`);
+
+/** Confirmação de Excluir conta. */
+export const exclusaoEsquema = z.object({ senha: z.string().min(1, "Informe sua senha.") });
 
 const confirmacaoIgual = { message: "As senhas não conferem.", path: ["confirmacao"] };
 

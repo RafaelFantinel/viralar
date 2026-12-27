@@ -180,7 +180,7 @@ function FichaPropria({ animal, dados }: { animal: Animal; dados: DadosPainel })
     <>
       <Voltar href="/painel/animais">Animais</Voltar>
       <div className={TOPO}>
-        <Foto animal={animal} preguicosa={false} tamanhos="176px" className={FOTO_TOPO} />
+        <Foto animal={animal} preguicosa={false} className={FOTO_TOPO} />
         <div>
           <h1 ref={titulo} tabIndex={-1} className="text-[2.25rem] outline-0">{animal.nome}</h1>
           <p>{resumoAnimal(animal)}</p>
@@ -226,7 +226,7 @@ function FichaDeParceiro({ animal, dona }: { animal: Animal; dona: OrganizacaoPu
     <>
       <Voltar href="/painel/rede">Rede</Voltar>
       <div className={TOPO}>
-        <Foto animal={animal} preguicosa={false} tamanhos="176px" className={FOTO_TOPO} />
+        <Foto animal={animal} preguicosa={false} className={FOTO_TOPO} />
         <div>
           <h1 ref={titulo} tabIndex={-1} className="text-[2.25rem] outline-0">{animal.nome}</h1>
           <p>{resumoAnimal(animal)}</p>

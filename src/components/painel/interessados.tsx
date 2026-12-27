@@ -34,7 +34,7 @@ function CartaoSolicitacao({ solicitacao: s, animal, nota, aoMudar, aoArrastar }
       className={cn("rounded-raio border border-linha bg-papel p-3.5 hover:border-linha-forte", aberta && "cursor-grab")}
     >
       <div className="mb-2.5 flex items-center gap-2.5">
-        <Foto animal={animal} tamanhos="44px" className="size-11 flex-none rounded-raio object-cover" />
+        <Foto animal={animal} className="size-11 flex-none rounded-raio object-cover" />
         <div>
           <Link href={`/painel/interessados/${s.id}`} className="block leading-tight font-semibold text-inherit no-underline hover:underline">{s.nome}</Link>
           <small className="text-sm text-tinta-2">quer adotar {animal.nome}</small>

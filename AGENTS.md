@@ -6,7 +6,7 @@ ViraLar (nome provisório) é uma rede colaborativa de adoção de animais. Inte
 - **Adotantes** procuram animais na vitrine pública e enviam interesse, sem login.
 - Fluxo principal: cadastro → vitrine → interesse → análise → adoção registrada → animal sai da vitrine.
 
-**Fase atual:** app Next.js sobre Supabase Auth e Postgres com RLS. `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` são obrigatórias: sem elas o `npm run build` para (`scripts/checar-ambiente.ts`) e o app em desenvolvimento mostra o erro. Os testes rodam sobre um dublê dos mesmos contratos (`tests/apoio/mock/`). Ainda não há projeto hospedado.
+**Fase atual:** app Next.js sobre Supabase Auth e Postgres com RLS. `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` são obrigatórias: sem elas o `npm run build` para (`scripts/checar-ambiente.ts`) e o app em desenvolvimento mostra o erro. `NEXT_PUBLIC_TURNSTILE_SITE_KEY` só é obrigatória fora do Supabase local. Os testes rodam sobre um dublê dos mesmos contratos (`tests/apoio/mock/`). Ainda não há projeto hospedado.
 Contexto de produto em `PRODUCT.md`. Trabalho em andamento em `openspec/changes/` (o `tasks.md` de cada change tem o progresso) e a sequência planejada em `docs/planos/`.
 O `README.md` tem os passos para rodar e testar localmente.
 
@@ -31,6 +31,7 @@ npm run lint
 npm test                                          # dublê de teste e unidades, sem Docker
 npm run test:watch
 npx supabase db reset                             # recria o banco local com migrações e seed.sql
+npm run seed:fotos                                # envia public/animais ao Storage local; rode depois de start ou db reset
 npm run test:supabase                             # contrato e RLS contra o banco local, um arquivo por vez
 npm run seed:gerar                                # regenera supabase/seed.sql a partir de tests/apoio/mock/dados-iniciais.ts
 npx vitest run tests/unit/compatibilidade.test.ts # um arquivo
@@ -52,7 +53,8 @@ src/components/publico/   telas da área pública
 src/components/painel/    telas do painel
 src/app/                  rotas finas: (publico)/ e painel/
 supabase/                 config.jsonc, migrations/ (tabelas, RLS, funções), seed.sql (gerado), templates/ de e-mail
-scripts/                  gerar-seed.ts, checar-ambiente.ts (prebuild)
+supabase/functions/       Edge Functions (Deno): enviar-interesse, excluir-conta; as regras ficam em _shared/, testadas no Vitest
+scripts/                  gerar-seed.ts, fotos-do-seed.ts, enviar-fotos-do-seed.ts, checar-ambiente.ts (prebuild)
 tests/                    unit/, componentes/, integration/ (contrato/ roda no dublê e no Supabase; supabase/ só no banco local)
 tests/apoio/mock/         dublê de teste das portas, em memória; dados-iniciais.ts tem os dados fictícios do dublê e do seed
 openspec/                 propostas, specs e tarefas
@@ -79,6 +81,7 @@ Só `provedor-dados.tsx` importa de `@/infrastructure`. Telas nunca acessam um a
 
 Armadilhas do Next neste projeto:
 
+- Endereço errado do painel cai em `src/app/painel/[...resto]/page.tsx`, que leva ao `not-found.tsx` da casca. Falha de tela usa `FalhaInesperada` (`src/components/comum/falha-inesperada.tsx`); `error.tsx` recebe `error: unknown` e `retry`.
 - `useParams`, `usePathname` e `useSearchParams` ficam dentro de `<Suspense>` com fallback (`src/app/(publico)/animais/[id]/page.tsx`).
 - Páginas visitadas continuam montadas e ocultas: gere ids com `useId` e feche diálogos com `useAberto` (`src/components/comum/dialogo.tsx`).
 - `localStorage` só existe no navegador; nenhuma página lê os dados no servidor.
@@ -96,14 +99,18 @@ Armadilhas do Next neste projeto:
 
 - **Autenticação:** Supabase Auth com senha e confirmação de e-mail; `proxy.ts` guarda o painel, mas quem protege os dados é o RLS. O dublê de teste não confere senha; isso é testado em `sessao-real.test.ts`. Cadastro e recuperação de senha nunca dizem se um e-mail tem conta.
 - **Isolamento:** no dublê, toda leitura ou alteração de dados da organização passa por `proprios()` ou `buscarProprio()`, e o que cruza organizações passa por `podeVer()` ou `estaNaVitrine()`. No banco, leitura própria é por RLS (`org_da_conta()`), o que cruza organizações sai por funções de leitura, e toda escrita é uma função `security definer` que começa com `exigir_org()` e filtra por `org_id`; escrita direta nas tabelas é revogada. Regra nova entra primeiro como teste de contrato (`tests/integration/contrato/`) e em `rls.test.ts`, com duas organizações e visitante.
+- **Robôs:** `enviar_interesse` só aceita a chave de serviço; quem chama é a Edge Function `enviar-interesse`, depois de conferir o Turnstile. Não devolva o `execute` a `anon`. As chaves de teste (`src/lib/verificacao.ts` e `config.jsonc`) aceitam qualquer um e só valem no local.
+- **Exclusão de conta:** `excluir-conta` confere sessão e senha e apaga fotos, banco (`excluir_organizacao`) e conta, nessa ordem, para poder ser repetida. Tabela nova com dados de organização precisa de `on delete cascade` e entra em `excluir-conta.test.ts`; aviso que cite outra organização preenche `notificacoes.origem_org`.
 - **Chaves:** o app só usa a chave pública. A chave de serviço local vem do `supabase status` nos testes e nunca é gravada nem chega ao bundle.
 - **Dados de interessados:** só a organização dona do animal vê. Indicadores da rede saem apenas agregados. Contato de organização não sai em leitura pública ou da rede: use `organizacaoPublica()`.
 - **Privacidade:** texto que cita uma pessoa guarda `MARCA_PESSOA` e `pessoaId`, nunca o nome. Mudou o aviso em `/privacidade`? Mude `VERSAO_PRIVACIDADE`. Pendências de LGPD em `.lgpd/gaps.md`.
 - **Adoção:** o status `adotado` só muda por `registrarAdocao` e `registrarDevolucao`, nunca por `mudarStatus`.
+- **Prazo de guarda:** `interno.apagar_encerradas()` roda todo dia pelo `pg_cron` com a regra de `guardaVencida`. Os 180 dias estão no SQL e em `DIAS_GUARDA_ENCERRADAS`: mude os dois juntos.
 - **Armazenamento:** os dados da rede ficam só no banco; mudança de esquema é uma migração nova em `supabase/migrations/`, nunca edição de uma já aplicada. No navegador ficam só os favoritos (`viralar:favoritos`) e as respostas de "Encontrar meu par" (`viralar:perfil`, na `sessionStorage`). A chave `viralar:v2` do antigo modo demonstração é apagada ao abrir o app (`repositorio-supabase.ts`). O seed só roda no banco local e no de homologação.
+- **Fotos:** `animais.fotos` guarda só caminhos (`<org_id>/<uuid>.jpg`). O original fica no bucket privado `fotos`; o bucket público `vitrine` só tem cópia de quem está na vitrine. Toda escrita que põe ou tira um animal da vitrine termina com `conferirFotos()` (`src/infrastructure/supabase/fotos.ts`). As telas recebem endereços prontos e não usam `next/image` para fotos de animais.
 - **Compatibilidade:** pesos em `src/domain/compatibilidade.ts` são provisórios. O cálculo sugere; quem decide é a organização.
 - **Pagamentos:** não existem no projeto.
-- **Integrações:** só o Supabase. Os únicos e-mails são os de conta (confirmação e recuperação), com modelos em `supabase/templates/`. Avisos por e-mail e WhatsApp são só preferências salvas.
+- **Integrações:** só o Supabase e o Cloudflare Turnstile. Os únicos e-mails são os de conta (confirmação e recuperação), com modelos em `supabase/templates/`. Avisos por e-mail e WhatsApp são só preferências salvas.
 - **Conteúdo:** não invente depoimentos, métricas ou resultados.
 
 ## 8. Permissões

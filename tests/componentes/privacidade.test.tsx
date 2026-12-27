@@ -63,6 +63,16 @@ describe("Aviso de privacidade", () => {
     expect(screen.getByText(/cookie de sessão/)).toBeTruthy();
   });
 
+  test("should_say_where_animal_photos_are_kept_when_page_opens", async () => {
+    montarTela(<Privacidade />);
+    expect(await screen.findByText(/fotos dos animais ficam no mesmo lugar\. Só as de animais na vitrine são públicas/)).toBeTruthy();
+  });
+
+  test("should_explain_robot_check_and_account_deletion_when_page_opens", async () => {
+    montarTela(<Privacidade />);
+    expect([await screen.findByText(/a Cloudflare confere se o envio parte de uma pessoa/), screen.getByText(/exclui a conta, tudo o que é dela é apagado/)]).toEqual([expect.anything(), expect.anything()]);
+  });
+
   test("should_not_mention_demo_when_privacy_page_opens", async () => {
     montarTela(<Privacidade />);
     await screen.findByRole("heading", { name: "Onde ficam os dados" });

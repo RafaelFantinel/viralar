@@ -18,7 +18,7 @@
 3. **Extensões:** `pg_cron` (plano 4).
 4. **Esquema:** `supabase db push` nos dois. Seed só em homologação, porque as contas fictícias têm senha conhecida.
 5. **Advisors** de segurança e de performance sem alertas nos dois projetos.
-6. **Vercel:** Node 22, `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` em *Preview* (homologação) e *Production* (produção). Nenhuma chave de serviço no app; chaves de Edge Function ficam como segredos do Supabase.
+6. **Vercel:** Node 22, `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` em *Preview* (homologação) e *Production* (produção). Nenhuma chave de serviço no app; chaves de Edge Function ficam como segredos do Supabase. Turnstile: `NEXT_PUBLIC_TURNSTILE_SITE_KEY` na Vercel, `TURNSTILE_SECRET_KEY` nos segredos e as duas funções publicadas (`README.md`).
 7. **Homologação:** repetir o teste 10.2 do plano 1 com e-mails de verdade e conferir que os links de confirmação e de recuperação abrem no domínio certo.
 8. **Produção:** publicar, criar a primeira organização real e acompanhar os logs do Auth e do banco na primeira semana.
 

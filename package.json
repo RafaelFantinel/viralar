@@ -14,7 +14,8 @@
     "test": "vitest run --project padrao",
     "test:watch": "vitest --project padrao",
     "test:supabase": "vitest run --project supabase",
-    "seed:gerar": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/alias-ts.mjs scripts/gerar-seed.ts"
+    "seed:gerar": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/alias-ts.mjs scripts/gerar-seed.ts",
+    "seed:fotos": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/alias-ts.mjs scripts/enviar-fotos-do-seed.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.29",

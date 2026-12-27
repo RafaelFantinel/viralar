@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { z } from "zod";
@@ -21,6 +21,7 @@ import type { Animal, OrganizacaoPublica, Perfil } from "@/domain/tipos";
 import { CamposPerfil } from "./campos-perfil";
 import { NaoEstaNaVitrine } from "./perfil-animal";
 import { guardarPerfil, lerPerfilSalvo } from "./perfil-salvo";
+import { Verificacao } from "./verificacao";
 
 type EntradaInteresse = z.input<typeof interesseEsquema>;
 
@@ -29,7 +30,7 @@ const SECAO = "grid gap-4.5";
 // Como no protótipo, espécie e porte preferidos não fazem parte do interesse por um animal específico.
 function valoresIniciais(salvo: Partial<Perfil>): EntradaInteresse {
   return {
-    nome: "", email: "", telefone: "", mensagem: "", aceite: false as unknown as true, outrosAnimais: false,
+    nome: "", email: "", telefone: "", mensagem: "", aceite: false as unknown as true, verificacao: "", outrosAnimais: false,
     perfil: {
       especie: "", porte: "", cidade: salvo.cidade ?? "", moradia: salvo.moradia as Perfil["moradia"],
       horasSozinho: salvo.horasSozinho as number, energia: salvo.energia as Perfil["energia"], experiencia: salvo.experiencia as Perfil["experiencia"],
@@ -47,15 +48,22 @@ interface PropsFormulario {
 function FormularioInteresse({ animal, org, aoEnviar }: PropsFormulario) {
   const agir = useAcao();
   const [salvo] = useState(lerPerfilSalvo);
-  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<EntradaInteresse, unknown, DadosInteresse>({
+  // Cada token vale para um envio só: depois de uma recusa, a verificação recomeça.
+  const [tentativa, setTentativa] = useState(0);
+  const { register, handleSubmit, setValue, clearErrors, formState: { errors, isSubmitting } } = useForm<EntradaInteresse, unknown, DadosInteresse>({
     resolver: zodResolver(interesseEsquema),
     defaultValues: valoresIniciais(salvo),
     shouldFocusError: false,
   });
 
+  const aoVerificar = useCallback((token: string) => {
+    setValue("verificacao", token);
+    if (token) clearErrors("verificacao");
+  }, [setValue, clearErrors]);
+
   const aoValidar = async (dados: DadosInteresse) => {
     const { ok } = await agir((r) => r.vitrine.enviarInteresse(animal.id, dados));
-    if (!ok) return;
+    if (!ok) { setTentativa((t) => t + 1); return; }
     guardarPerfil(dados.perfil);
     aoEnviar(dados.nome);
   };
@@ -65,7 +73,6 @@ function FormularioInteresse({ animal, org, aoEnviar }: PropsFormulario) {
       <header>
         <h1 className="text-[2.25rem] tracking-[-0.025em]">Quero adotar {animal.nome}</h1>
         <p className="mt-2 max-w-[60ch] text-tinta-2">Conte como é a sua casa. Não existe resposta certa: a ideia é saber se {animal.nome} vai ficar bem com você.</p>
-        <p className="mt-4 rounded-raio bg-ambar-suave px-4 py-3 text-[0.9375rem] text-ambar">Demonstração: nada é enviado de verdade e o pedido fica só neste navegador. Não use dados reais.</p>
       </header>
       <section className={SECAO}>
         <h2>Seu contato</h2>
@@ -116,6 +123,10 @@ function FormularioInteresse({ animal, org, aoEnviar }: PropsFormulario) {
           <span>Aceito que {org.nome} também me considere para outros animais dela (opcional).</span>
         </label>
       </section>
+      <div role="group" aria-label="Verificação contra robôs" tabIndex={-1} data-invalido={errors.verificacao ? true : undefined}>
+        <Verificacao key={tentativa} aoMudar={aoVerificar} />
+        <MensagemErro erro={errors.verificacao} />
+      </div>
       <Button type="submit" variant="primario" disabled={isSubmitting} className="min-h-13 w-auto! px-7">Enviar interesse</Button>
     </form>
   );
@@ -125,7 +136,7 @@ function Lateral({ animal, org }: { animal: Animal; org: OrganizacaoPublica }) {
   return (
     <aside className="sticky top-6 grid gap-3 rounded-raio-g bg-fundo p-5 max-lg:static max-lg:order-first">
       <div className="flex items-center gap-3.5">
-        <Foto animal={animal} preguicosa={false} tamanhos="80px" className="size-20 rounded-raio object-cover" />
+        <Foto animal={animal} preguicosa={false} className="size-20 rounded-raio object-cover" />
         <div><strong className="text-lg">{animal.nome}</strong><p className="text-[0.9375rem] text-tinta-2">{resumoAnimal(animal)}</p></div>
       </div>
       <h2 className="mt-2 text-base">Quem vai ler</h2>

@@ -1,6 +1,6 @@
 # ViraLar (nome provisório)
 
-Rede colaborativa de adoção: ONGs e protetores independentes cadastram seus animais, escolhem o que compartilhar e acompanham os interessados. O app roda em Next.js sobre o Supabase (Auth e Postgres com RLS). Ainda não há projeto hospedado em produção.
+Rede colaborativa de adoção: ONGs e protetores independentes cadastram seus animais, escolhem o que compartilhar e acompanham os interessados. O app roda em Next.js sobre o Supabase (Auth, Postgres com RLS e Storage). Ainda não há projeto hospedado em produção.
 
 ## Rodar
 
@@ -8,12 +8,19 @@ Precisa de Node 22 (`.nvmrc`) e de Docker, para o Supabase local.
 
 ```bash
 npm install
-npx supabase start          # banco, autenticação e e-mails locais
+npx supabase start          # banco, autenticação, fotos e e-mails locais
+npm run seed:fotos          # envia as fotos fictícias ao Storage local
 cp .env.example .env.local  # preencha com API_URL e a chave publishable de `npx supabase status`
 npm run dev                 # http://localhost:3000
 ```
 
 Sem `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, o `npm run build` para com uma mensagem que diz o que falta, e o `npm run dev` mostra o mesmo erro no navegador.
+
+O formulário de interesse usa o Cloudflare Turnstile contra robôs. Localmente valem as chaves de teste da Cloudflare, sem configurar nada, mas é preciso internet. Num projeto hospedado, configure antes de publicar:
+
+1. `NEXT_PUBLIC_TURNSTILE_SITE_KEY` no ambiente do app; sem ela o build para.
+2. `npx supabase secrets set TURNSTILE_SECRET_KEY=...` e `npx supabase functions deploy enviar-interesse excluir-conta`.
+3. O app novo no ar e, só depois, `npx supabase db push --remote`: a migração fecha o envio direto ao banco, que o app antigo usa.
 
 O banco local começa com os dados fictícios do `supabase/seed.sql`: três organizações e 35 animais na vitrine. Para entrar no painel, use em `/entrar` um destes e-mails com a senha `demonstracao-local`:
 
@@ -21,7 +28,7 @@ O banco local começa com os dados fictícios do `supabase/seed.sql`: três orga
 - `dora@protetora.example` (Dora Meireles)
 - `caio@protetor.example` (Caio Brandão)
 
-Entre em mais de uma para ver que cada uma só enxerga os próprios dados. Os e-mails de confirmação e de senha nova chegam no Mailpit, cujo endereço aparece em `npx supabase status`. Para voltar aos dados iniciais, `npx supabase db reset`.
+Entre em mais de uma para ver que cada uma só enxerga os próprios dados. Os e-mails de confirmação e de senha nova chegam no Mailpit, cujo endereço aparece em `npx supabase status`. Para voltar aos dados iniciais, `npx supabase db reset` e depois `npm run seed:fotos`: o reset apaga o registro dos arquivos.
 
 ## Testes
 
@@ -55,7 +62,7 @@ Mude `MARCA` em `src/domain/marca.ts`. Títulos das abas, cabeçalhos e textos l
 - Favoritos e as respostas de "Encontrar meu par" ficam no navegador de quem visita.
 - E-mail e WhatsApp não enviam avisos: são só preferências salvas. Os únicos e-mails são os de conta.
 - Os pesos da compatibilidade são provisórios e precisam ser validados com quem faz adoção. A nota ordena e explica; a decisão é sempre da organização.
-- Todos os dados são fictícios.
+- Os dados do seed são fictícios. Antes de receber dados reais, veja o que falta em `.lgpd/gaps.md`.
 
 ## Créditos
 

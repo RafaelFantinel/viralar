@@ -1,4 +1,4 @@
-// Fotos do animal: escolhidas no navegador, reduzidas e guardadas como data URL junto com o cadastro.
+// Fotos do animal: escolhidas no navegador, reduzidas e entregues como data URL; o adaptador as envia ao servidor quando o cadastro é salvo.
 import { MAXIMO_FOTOS } from "@/application/esquemas";
 
 const LADO_MAXIMO_FOTO = 800;

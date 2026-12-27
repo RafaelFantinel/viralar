@@ -13,6 +13,7 @@ import { useAcao } from "@/components/dados/provedor-dados";
 import { NIVEIS } from "@/domain/rotulos";
 import type { Nivel, Organizacao } from "@/domain/tipos";
 import { BLOCO, Cabecalho, ComOrg, TITULO_BLOCO } from "./comum";
+import { ExcluirConta } from "./excluir-conta";
 
 type DadosAjustes = z.output<typeof ajustesEsquema>;
 type Texto = "nome" | "responsavel" | "cidade" | "telefone";
@@ -88,7 +89,12 @@ export function Ajustes() {
   return (
     <>
       <Cabecalho titulo="Ajustes" texto="Dados que aparecem na vitrine e preferências do seu ambiente." />
-      <ComOrg>{(org) => <FormularioAjustes key={org.id} org={org} />}</ComOrg>
+      <ComOrg>{(org) => (
+        <div className="grid max-w-[56rem] gap-10">
+          <FormularioAjustes key={org.id} org={org} />
+          <ExcluirConta org={org} />
+        </div>
+      )}</ComOrg>
     </>
   );
 }

@@ -6,6 +6,7 @@ import { preencherNomes } from "@/domain/pessoas";
 import { animalDaLinha, notificacaoDaLinha } from "./conversao";
 import { exigirSessao, type Contexto } from "./contexto";
 import { chamar } from "./erros";
+import { comFotosAssinadas } from "./fotos";
 import { agregadosDoBanco, type IndicadoresDoBanco } from "./indicadores";
 import { lerProprios, minhasSolicitacoes, pessoasCitaveis } from "./leituras";
 
@@ -16,7 +17,7 @@ export function criarRedeSupabase(ctx: Contexto): RepositorioRede {
   return {
     async animaisDaRede() {
       await exigirSessao(ctx);
-      return (await chamar<Record<string, unknown>[]>(cliente, "animais_da_rede")).map(animalDaLinha);
+      return comFotosAssinadas(ctx, (await chamar<Record<string, unknown>[]>(cliente, "animais_da_rede")).map(animalDaLinha));
     },
     async oferecerAjuda(animalId, tipoEscolhido, texto) {
       const { tipo, mensagem } = validar(ajudaEsquema, { tipo: tipoEscolhido, mensagem: texto });

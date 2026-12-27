@@ -1,11 +1,11 @@
 import { ErroSemSessao } from "@/application/erros";
-import { ajustesEsquema, emailEsquema, organizacaoEsquema, senhaEsquema } from "@/application/esquemas";
+import { ajustesEsquema, emailEsquema, exclusaoEsquema, organizacaoEsquema, senhaEsquema } from "@/application/esquemas";
 import { validar } from "@/application/esquemas/validar";
 import type { RepositorioSessao } from "@/application/portas";
 import type { Organizacao } from "@/domain/tipos";
 import { organizacaoDaLinha } from "./conversao";
 import { exigirSessao, type Contexto } from "./contexto";
-import { chamar, resultado, traduzirErro } from "./erros";
+import { chamar, chamarFuncao, resultado, traduzirErro } from "./erros";
 
 const limparEmail = (email: string) => email.trim().toLowerCase();
 
@@ -64,6 +64,13 @@ export function criarSessaoSupabase(ctx: Contexto): RepositorioSessao {
       const { nivelPadrao, ...campos } = validar(ajustesEsquema, dados);
       await exigirSessao(ctx);
       await chamar(cliente, "salvar_organizacao", { campos: { ...campos, nivel_padrao: nivelPadrao } });
+    },
+    async excluirConta(digitada) {
+      const { senha } = validar(exclusaoEsquema, { senha: digitada });
+      await exigirSessao(ctx);
+      await chamarFuncao(cliente, "excluir-conta", { senha });
+      // A conta já não existe: aqui só sai a sessão guardada neste navegador, e uma recusa do servidor não muda isso.
+      await cliente.auth.signOut({ scope: "local" });
     },
   };
 }

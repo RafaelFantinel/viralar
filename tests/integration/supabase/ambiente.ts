@@ -1,6 +1,8 @@
 // Endereço e chaves do Supabase local, lidos do CLI na hora: nada disso fica gravado no repositório.
 import { execFileSync } from "node:child_process";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { criarDadosIniciais } from "../../apoio/mock/dados-iniciais";
+import { sincronizarFotosDoSeed } from "../../../scripts/fotos-do-seed";
 
 interface StatusLocal { API_URL: string; PUBLISHABLE_KEY: string; SECRET_KEY: string }
 
@@ -42,13 +44,22 @@ export async function clienteSemOrganizacao(): Promise<SupabaseClient> {
   return clienteDaConta(email);
 }
 
-/** Volta o banco aos dados do seed (função criada por supabase/seed.sql). */
+/** Volta o banco e as fotos aos dados do seed (função criada por supabase/seed.sql). */
 export async function recriarDados(): Promise<void> {
-  const { error } = await clienteAdmin().rpc("recriar_dados_de_demonstracao");
+  const admin = clienteAdmin();
+  const { error } = await admin.rpc("recriar_dados_de_demonstracao");
   if (error) throw new Error(`Não recriou os dados: ${error.message}`);
+  await sincronizarFotosDoSeed(admin, criarDadosIniciais(Date.now()).animais);
 }
 
 /** Roda SQL como dono do banco local, para montar situações que a API não permite (como forçar uma falha). Um comando por item. */
 export function executarSql(...comandos: string[]): void {
   for (const sql of comandos) execFileSync("npx", ["supabase", "db", "query", sql], { stdio: ["ignore", "ignore", "pipe"] });
+}
+
+/** Uma consulta como dono do banco local, para conferir o que a API não mostra (agendamentos, permissões). */
+export function consultarSql(sql: string): Record<string, unknown>[] {
+  const saida = execFileSync("npx", ["supabase", "db", "query", "-o", "json", sql], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+  const lido = JSON.parse(saida) as { rows: Record<string, unknown>[] } | Record<string, unknown>[];
+  return Array.isArray(lido) ? lido : lido.rows;
 }

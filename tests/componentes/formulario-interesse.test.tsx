@@ -2,10 +2,12 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { ErroDeUso } from "@/application/erros";
 import type { Repositorio } from "@/application/portas";
 import { ProvedorDados, type Avisador } from "@/components/dados/provedor-dados";
 import { PaginaInteresse } from "@/components/publico/formulario-interesse";
 import { CHAVE_PERFIL } from "@/components/publico/perfil-salvo";
+import { instalarTurnstile } from "../apoio/turnstile";
 import { criarRepositorioMock } from "../apoio/mock/repositorio-mock";
 import { AGORA, memoria } from "../integration/apoio";
 
@@ -34,12 +36,47 @@ async function preencherTudo() {
 const enviar = (usuario = userEvent.setup()) => usuario.click(screen.getByRole("button", { name: "Enviar interesse" }));
 
 describe("Formulário de interesse", () => {
-  beforeEach(() => sessionStorage.clear());
+  beforeEach(() => { sessionStorage.clear(); instalarTurnstile(); });
 
   test("should_show_confirmation_when_form_is_valid", async () => {
     montar();
     await enviar(await preencherTudo());
     expect(await screen.findByRole("heading", { name: "Pronto, Lia. ONG Focinho Livre recebeu seu interesse." })).toBeTruthy();
+  });
+
+  test("should_not_mention_demo_when_form_opens", async () => {
+    montar();
+    await screen.findByLabelText("Nome completo");
+    expect(screen.queryByText(/demonstração|só neste navegador/i)).toBeNull();
+  });
+
+  test("should_ask_for_verification_and_send_nothing_when_it_did_not_finish", async () => {
+    instalarTurnstile({ aprovar: false });
+    const { repositorio } = montar();
+    const envio = vi.spyOn(repositorio.vitrine, "enviarInteresse");
+    await enviar(await preencherTudo());
+    expect([await screen.findByText("Conclua a verificação para enviar."), envio.mock.calls.length]).toEqual([expect.anything(), 0]);
+  });
+
+  test("should_ask_again_when_verification_expires", async () => {
+    const { montagens } = instalarTurnstile();
+    montar();
+    const usuario = await preencherTudo();
+    montagens[0]["expired-callback"]();
+    await enviar(usuario);
+    expect(await screen.findByText("Conclua a verificação para enviar.")).toBeTruthy();
+  });
+
+  test("should_restart_verification_when_sending_is_refused", async () => {
+    const { montagens } = instalarTurnstile();
+    const { repositorio } = montar();
+    const envio = vi.spyOn(repositorio.vitrine, "enviarInteresse").mockRejectedValueOnce(new ErroDeUso("Recusado."));
+    const usuario = await preencherTudo();
+    await enviar(usuario);
+    await waitFor(() => expect(montagens).toHaveLength(2));
+    await enviar(usuario);
+    await screen.findByRole("heading", { name: /recebeu seu interesse/ });
+    expect(envio.mock.calls.map(([, campos]) => campos.verificacao)).toEqual(["token-1", "token-2"]);
   });
 
   test("should_not_mention_demo_when_interest_is_sent", async () => {
@@ -60,7 +97,7 @@ describe("Formulário de interesse", () => {
     const repositorio = criarRepositorioMock(memoria(), () => AGORA);
     const { avisador } = montar(repositorio);
     await repositorio.vitrine.enviarInteresse("a21", {
-      nome: "Lia Montes", email: EMAIL, telefone: "(19) 91234-5678", mensagem: "", aceite: true, outrosAnimais: false,
+      nome: "Lia Montes", email: EMAIL, telefone: "(19) 91234-5678", mensagem: "", aceite: true, verificacao: "token-de-teste", outrosAnimais: false,
       perfil: { especie: "", porte: "", moradia: "casa", horasSozinho: 4, energia: 1, experiencia: 1, criancas: false, caes: false, gatos: false, cidade: "Campinas" },
     });
     await enviar(await preencherTudo());

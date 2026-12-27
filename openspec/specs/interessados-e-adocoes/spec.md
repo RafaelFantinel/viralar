@@ -72,7 +72,7 @@ A tela Adoções SHALL listar as adoções da organização com animal, adotante
 - **THEN** o animal volta ao cadastro como Indisponível, fora da vitrine, e o histórico mostra "Devolvido por {adotante}"
 
 ### Requirement: Excluir dados do interessado
-A ficha SHALL permitir excluir os dados da pessoa, com confirmação, e retirar a opção de ser considerada para outros animais. A exclusão MUST ser recusada com adoção em vigor. Solicitações encerradas há mais de 180 dias e sem adoção ligada SHALL ser apagadas ao abrir o app. O prazo é provisório.
+A ficha SHALL permitir excluir os dados da pessoa, com confirmação, e retirar a opção de ser considerada para outros animais. A exclusão MUST ser recusada com adoção em vigor. Solicitações encerradas com prazo de guarda vencido SHALL ser apagadas pelo servidor, sem ação da organização.
 
 #### Scenario: Excluir interessado
 - **WHEN** a organização exclui os dados de Renata Campos

@@ -79,11 +79,19 @@ A página do animal SHALL mostrar fotos, resumo, cidade, tempo de espera, rotina
 - **THEN** abre a página do animal em um endereço próprio que pode ser compartilhado
 
 ### Requirement: Formulário de interesse chega só à organização dona
-O formulário SHALL pedir contato, cidade, perfil da casa e rotina, mensagem opcional e a declaração de maioridade e de leitura do aviso de privacidade, cuja versão e data MUST ser gravadas. Uma opção separada, desmarcada por padrão, SHALL perguntar se a pessoa aceita ser considerada para outros animais da mesma organização. Ao enviar, a solicitação MUST ser entregue só à organização dona do animal e a pessoa SHALL ver a confirmação com o nome da organização.
+O formulário SHALL pedir contato, cidade, perfil da casa e rotina, mensagem opcional e a declaração de maioridade e de leitura do aviso de privacidade, cuja versão e data MUST ser gravadas. O formulário SHALL ter uma verificação contra robôs. Uma opção separada, desmarcada por padrão, SHALL perguntar se a pessoa aceita ser considerada para outros animais da mesma organização. Ao enviar, a solicitação MUST ser entregue só à organização dona do animal e a pessoa SHALL ver a confirmação com o nome da organização.
 
 #### Scenario: Envio aceito
 - **WHEN** Ana preenche o formulário de Tonha corretamente e envia
 - **THEN** aparece "Pronto, Ana. ONG Focinho Livre recebeu seu interesse." e a solicitação entra como Nova no painel da ONG Focinho Livre
+
+#### Scenario: Sem concluir a verificação
+- **WHEN** a pessoa envia antes de a verificação contra robôs terminar
+- **THEN** aparece "Conclua a verificação para enviar." e nada é enviado
+
+#### Scenario: Formulário sem aviso de demonstração
+- **WHEN** alguém abre o formulário de interesse
+- **THEN** ele não diz que é uma demonstração nem que o pedido fica só no navegador
 
 #### Scenario: Confirmação sem aviso de demonstração
 - **WHEN** a confirmação do envio aparece
@@ -137,3 +145,15 @@ A página `/privacidade` SHALL explicar dados, finalidade, quem vê, onde os dad
 #### Scenario: Isolamento entre organizações
 - **WHEN** uma pessoa apaga os dados do navegador
 - **THEN** nenhum dado de nenhuma organização muda
+
+#### Scenario: Onde ficam as fotos
+- **WHEN** alguém abre `/privacidade`
+- **THEN** a página diz que as fotos dos animais ficam no mesmo servidor e que só as de animais na vitrine são públicas
+
+#### Scenario: Verificação contra robôs no aviso
+- **WHEN** alguém abre `/privacidade`
+- **THEN** a página diz que a Cloudflare confere se o envio parte de uma pessoa e quais dados técnicos recebe para isso
+
+#### Scenario: Conta excluída no aviso
+- **WHEN** alguém abre `/privacidade`
+- **THEN** a página diz que excluir a conta de uma organização apaga também os pedidos que ela recebeu
